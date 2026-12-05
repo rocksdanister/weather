@@ -1,6 +1,6 @@
 <p align="center">
-  <img alt="Lively Weather logo" src="resources/hero.jpg" width="650" />
-  <h2 align="center">Lively Weather</h2>
+  <img alt="Metio Weather logo" src="resources/hero.jpg" width="650" />
+  <h2 align="center">Metio Weather</h2>
 </p>
 
 [![GitHub stars](https://img.shields.io/github/stars/rocksdanister/weather.svg)](https://github.com/rocksdanister/weather/stargazers)

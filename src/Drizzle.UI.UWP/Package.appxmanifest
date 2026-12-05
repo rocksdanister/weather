@@ -10,12 +10,12 @@
   <Identity
     Name="12030rocksdanister.LivelyWeather"
     Publisher="CN=D80CB9E2-21E6-4D9B-8533-660C768F3C5B"
-    Version="2.0.6.0" />
+    Version="2.0.7.0" />
 
   <mp:PhoneIdentity PhoneProductId="b520522a-4a50-4075-ae53-bc1a88a42c95" PhonePublisherId="00000000-0000-0000-0000-000000000000"/>
 
   <Properties>
-    <DisplayName>Lively Weather</DisplayName>
+    <DisplayName>Metio Weather</DisplayName>
     <PublisherDisplayName>rocksdanister</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
   </Properties>
@@ -33,7 +33,7 @@
       Executable="$targetnametoken$.exe"
       EntryPoint="AwesomeWeather.UI.UWP.App">
       <uap:VisualElements
-        DisplayName="Lively Weather"
+        DisplayName="Metio Weather"
         Square150x150Logo="Assets\Square150x150Logo.png"
         Square44x44Logo="Assets\Square44x44Logo.png"
         Description="Animated weather app"

@@ -260,7 +260,7 @@ Optimal settings have been applied to ensure the best performance for your syste
     <value>Erreur</value>
   </data>
   <data name="InfoSettingsRestartRequest.Message" xml:space="preserve">
-    <value>Lively doit être redémarrée pour que les nouveaux paramètres prennent effet.</value>
+    <value>Metio Weather doit être redémarrée pour que les nouveaux paramètres prennent effet.</value>
   </data>
   <data name="InfoTranslation.Message" xml:space="preserve">
     <value>Contribuez à ce programme en le traduisant dans d'autres langues.</value>

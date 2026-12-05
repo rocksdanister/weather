@@ -260,7 +260,7 @@ Optimal settings have been applied to ensure the best performance for your syste
     <value>Kesalahan</value>
   </data>
   <data name="InfoSettingsRestartRequest.Message" xml:space="preserve">
-    <value>Mohon mulai ulang Lively agar pengaturan dapat diterapkan.</value>
+    <value>Mohon mulai ulang Metio Weather agar pengaturan dapat diterapkan.</value>
   </data>
   <data name="InfoTranslation.Message" xml:space="preserve">
     <value>Kontribusi ke aplikasi ini dengan menerjemahkan ke bahasa lain.</value>

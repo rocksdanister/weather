@@ -260,7 +260,7 @@ Optimal settings have been applied to ensure the best performance for your syste
     <value>錯誤</value>
   </data>
   <data name="InfoSettingsRestartRequest.Message" xml:space="preserve">
-    <value>請重新啟動 Lively 動態桌布以使設定生效.</value>
+    <value>請重新啟動 Metio Weather 以使設定生效.</value>
   </data>
   <data name="InfoTranslation.Message" xml:space="preserve">
     <value>幫助翻譯此應用程式提供其他語言</value>

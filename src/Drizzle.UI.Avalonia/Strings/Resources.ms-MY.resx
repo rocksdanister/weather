@@ -142,7 +142,7 @@
     <value>Sorokkan menu apabila tidak aktif</value>
   </data>
   <data name="AppBarAbout.Label" xml:space="preserve">
-    <value>Tentang Lively</value>
+    <value>Tentang Metio Weather</value>
   </data>
   <data name="AppBarHelp.Label" xml:space="preserve">
     <value>Bantuan</value>
@@ -386,13 +386,13 @@ Optimal settings have been applied to ensure the best performance for your syste
     <value>Bunyi</value>
   </data>
   <data name="SourceCodeCard.Description" xml:space="preserve">
-    <value>Letakkan bintang di Lively jika anda menyukai program ini</value>
+    <value>Letakkan bintang di Metio Weather jika anda menyukai program ini</value>
   </data>
   <data name="SourceCodeCard.Header" xml:space="preserve">
     <value>Kod Sumber</value>
   </data>
   <data name="StringAbout" xml:space="preserve">
-    <value>Tentang Lively</value>
+    <value>Tentang Metio Weather</value>
   </data>
   <data name="StringCancel" xml:space="preserve">
     <value>Batal</value>

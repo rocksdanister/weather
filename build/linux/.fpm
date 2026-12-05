@@ -1,5 +1,5 @@
 -s dir -C package
---name livelyweather
+--name metioweather
 --description "Weather app powered by gpu shader animations."
 --url "https://www.rocksdanister.com/weather"
 --maintainer "Rocksdanister <awoo.git@gmail.com>"

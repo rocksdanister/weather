@@ -54,22 +54,22 @@ namespace Drizzle.UI.Avalonia.Services
         private static string GetCachePath()
         {
             if (OperatingSystem.IsLinux())
-                return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".config", "Lively Weather", "Cache");
+                return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".config", "Metio Weather", "Cache");
             else if (OperatingSystem.IsMacOS())
-                return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Personal), "Library", "Caches", "Lively Weather");
+                return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Personal), "Library", "Caches", "Metio Weather");
             else if (OperatingSystem.IsWindows())
-                return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Lively Weather", "Cache");
+                return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Metio Weather", "Cache");
             throw new NotImplementedException();
         }
 
         private static string GetLocalFolderPath()
         {
             if (OperatingSystem.IsLinux())
-                return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".config", "Lively Weather");
+                return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".config", "Metio Weather");
             else if (OperatingSystem.IsMacOS())
-                return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Personal), "Library", "Preferences", "Lively Weather");
+                return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Personal), "Library", "Preferences", "Metio Weather");
             else if (OperatingSystem.IsWindows())
-                return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Lively Weather");
+                return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Metio Weather");
             else
                 throw new NotImplementedException();
         }
@@ -77,11 +77,11 @@ namespace Drizzle.UI.Avalonia.Services
         private static string GetTempFolderPath()
         {
             if (OperatingSystem.IsLinux())
-                return Path.Combine(Path.GetTempPath(), "Lively Weather");
+                return Path.Combine(Path.GetTempPath(), "Metio Weather");
             else if (OperatingSystem.IsMacOS())
-                return Path.Combine(Path.GetTempPath(), "Lively Weather");
+                return Path.Combine(Path.GetTempPath(), "Metio Weather");
             else if (OperatingSystem.IsWindows())
-                return Path.Combine(Path.GetTempPath(), "Lively Weather");
+                return Path.Combine(Path.GetTempPath(), "Metio Weather");
             else
                 throw new NotImplementedException();
         }

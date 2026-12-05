@@ -7,15 +7,15 @@ The script will create a `package` directory using the application files directo
 package/
 ├── usr/
 │   ├── bin/
-│   │   └── livelyweather (symlink to ../lib/livelyweather/Drizzle.UI.Avalonia.Desktop)
+│   │   └── metioweather (symlink to ../lib/metioweather/Drizzle.UI.Avalonia.Desktop)
 │   └── lib/
-│       └── livelyweather/
+│       └── metioweather/
 │           ├── Drizzle.UI.Avalonia.Desktop
 │           ├── (other application files)
 ├── usr/share/
 │   ├── applications/
-│   │   └── com.rocksdanister.LivelyWeather.desktop
+│   │   └── com.rocksdanister.MetioWeather.desktop
 │   └── icons/hicolor/256x256/apps/
-│       └── com.rocksdanister.LivelyWeather.png
+│       └── com.rocksdanister.MetioWeather.png
 ```
 Then create packages using the .fpm configuration file.
