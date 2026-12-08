@@ -5,9 +5,11 @@
 --maintainer "Rocksdanister <awoo.git@gmail.com>"
 --vendor "Rocksdanister"
 --license "MIT"
---version 2.0.0.0
+--version 2.0.1.0
 --architecture amd64
 --deb-no-default-config-files
 --deb-compression xz
 --rpm-compression xz
+--replaces livelyweather
+--conflicts livelyweather
 .
