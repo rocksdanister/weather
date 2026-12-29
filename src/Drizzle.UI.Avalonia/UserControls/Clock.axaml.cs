@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
 using Avalonia.Threading;
+using Drizzle.Models.Enums;
 using Drizzle.Weather.Helpers;
 using System;
 using System.Linq;
@@ -28,6 +29,15 @@ public partial class Clock : UserControl
     {
         get => GetValue(TimeProperty);
         private set => SetValue(TimeProperty, value);
+    }
+
+    public static readonly StyledProperty<TimeFormats?> TimeFormatProperty =
+        AvaloniaProperty.Register<Clock, TimeFormats?>(nameof(TimeFormat), null);
+
+    public TimeFormats? TimeFormat
+    {
+        get => GetValue(TimeFormatProperty);
+        set => SetValue(TimeFormatProperty, value);
     }
 
     private readonly DispatcherTimer dispatcherTimer = new();

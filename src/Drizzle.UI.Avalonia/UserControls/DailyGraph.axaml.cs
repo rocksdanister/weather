@@ -3,6 +3,8 @@ using Avalonia.Controls;
 using Avalonia.Controls.Shapes;
 using Avalonia.Media;
 using Drizzle.Common.Helpers;
+using Drizzle.Models.Enums;
+using Drizzle.UI.Avalonia.Converters;
 using Drizzle.Models.UserControls;
 using System;
 using System.Collections.Generic;
@@ -95,10 +97,20 @@ public partial class DailyGraph : UserControl
         set => SetValue(WeatherCodesProperty, value);
     }
 
+    public static readonly StyledProperty<TimeFormats?> TimeFormatProperty =
+        AvaloniaProperty.Register<DailyGraph, TimeFormats?>(nameof(TimeFormat), null);
+
+    public TimeFormats? TimeFormat
+    {
+        get => GetValue(TimeFormatProperty);
+        set => SetValue(TimeFormatProperty, value);
+    }
+
     public DailyGraph()
     {
         InitializeComponent();
         ValueProperty.Changed.AddClassHandler<DailyGraph>(OnPropertyChanged);
+        TimeFormatProperty.Changed.AddClassHandler<DailyGraph>(OnPropertyChanged);
     }
 
     public void Draw()
@@ -149,7 +161,7 @@ public partial class DailyGraph : UserControl
 
         DrawArea(MainCanvas, points, height, [new(Gradient1, 0), new(Colors.Transparent, 1)]);
         DrawGraphOutline(MainCanvas, points, Gradient1);
-        DrawLabels(MainCanvas, points, Value, StartTime, step, ValueFormat, Interval, Color.FromArgb(100, 255, 255, 255), Colors.White);
+        DrawLabels(MainCanvas, points, Value, StartTime, step, ValueFormat, Interval, TimeFormat, Color.FromArgb(100, 255, 255, 255), Colors.White);
         DrawHorizontalLine(MainCanvas, width, height - 30, Color.FromArgb(50, 255, 255, 255));
         DrawWeatherCodes(iconPoints, step);
     }
@@ -226,6 +238,7 @@ public partial class DailyGraph : UserControl
         int step,
         string valueFormat,
         int interval,
+        TimeFormats? timeFormat,
         Color xLabelColor, 
         Color yLabelColor)
     {
@@ -237,7 +250,7 @@ public partial class DailyGraph : UserControl
 
             // Draw time label
             var x = points[i].X + 5;
-            var timeLabel = startTime.AddHours(interval * i).ToString("HH:mm");
+            var timeLabel = DateTimeToShortTimeConverter.GraphFormatTime(startTime.AddHours(interval * i), timeFormat);
             var text = CreateTextBlock(timeLabel, xLabelColor);
             Canvas.SetLeft(text, x);
             Canvas.SetTop(text, height - 20);
@@ -272,7 +285,7 @@ public partial class DailyGraph : UserControl
 
     private void OnPropertyChanged(DailyGraph sender, AvaloniaPropertyChangedEventArgs e)
     {
-        if (e.Property == ValueProperty)
+        if (e.Property == ValueProperty || e.Property == TimeFormatProperty)
             Draw();
     }
 

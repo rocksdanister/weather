@@ -334,7 +334,14 @@
                         FontSize="12"
                         Symbol="Refresh" />
                     <TextBlock VerticalAlignment="Center" Text="{x:Static i18n:Resources.RefreshWeather_Text}" />
-                    <TextBlock VerticalAlignment="Center" Text="{Binding SelectedLocation.FetchTime, Mode=OneWay, Converter={StaticResource DateTimeToShortTimeConverter}}" />
+                    <TextBlock VerticalAlignment="Center">
+                        <TextBlock.Text>
+                            <MultiBinding Converter="{StaticResource DateTimeToShortTimeConverter}">
+                                <Binding Mode="OneWay" Path="SelectedLocation.FetchTime" />
+                                <Binding Mode="OneWay" Path="SelectedTimeFormat" />
+                            </MultiBinding>
+                        </TextBlock.Text>
+                    </TextBlock>
                 </StackPanel>
             </Button>
         </Grid>
@@ -400,6 +407,7 @@
 
         <!--  Local time clock  -->
         <userControls:Clock
+            TimeFormat="{Binding SelectedTimeFormat, Mode=OneWay}"
             Grid.Row="1"
             Margin="10"
             HorizontalAlignment="Right"

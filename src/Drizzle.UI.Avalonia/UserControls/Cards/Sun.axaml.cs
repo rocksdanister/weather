@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Threading;
 using Drizzle.Common.Helpers;
+using Drizzle.Models.Enums;
 using Drizzle.Weather.Helpers;
 using System;
 
@@ -34,6 +35,15 @@ public partial class Sun : UserControl
     {
         get => GetValue(TimeZoneProperty);
         set => SetValue(TimeZoneProperty, value);
+    }
+
+    public static readonly StyledProperty<TimeFormats?> TimeFormatProperty =
+        AvaloniaProperty.Register<Sun, TimeFormats?>(nameof(TimeFormat), null);
+
+    public TimeFormats? TimeFormat
+    {
+        get => GetValue(TimeFormatProperty);
+        set => SetValue(TimeFormatProperty, value);
     }
 
     private readonly DispatcherTimer dispatcherTimer = new();

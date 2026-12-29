@@ -647,6 +647,42 @@ namespace Drizzle.UI.Avalonia.Strings {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Time format.
+        /// </summary>
+        public static string TimeFormatSettings_Header {
+            get {
+                return ResourceManager.GetString("TimeFormatSettings.Header", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Same as System.
+        /// </summary>
+        public static string TimeFormatSettingsItemSystemDefault_Content {
+            get {
+                return ResourceManager.GetString("TimeFormatSettingsItemSystemDefault.Content", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 12-hour.
+        /// </summary>
+        public static string TimeFormatSettingsItem12Hr_Content {
+            get {
+                return ResourceManager.GetString("TimeFormatSettingsItem12Hr.Content", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 24-hour.
+        /// </summary>
+        public static string TimeFormatSettingsItem24Hr_Content {
+            get {
+                return ResourceManager.GetString("TimeFormatSettingsItem24Hr.Content", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Quality.
         /// </summary>
         public static string QualitySettings_Header {

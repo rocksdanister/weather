@@ -76,7 +76,14 @@
                 FontSize="10"
                 Opacity="0.4"
                 Text="{x:Static i18n:Resources.TitleSunrise_Text}" />
-            <TextBlock FontSize="12" Text="{Binding #Root.Sunrise, Mode=OneWay, Converter={StaticResource DateTimeToShortTimeConverter}}" />
+            <TextBlock FontSize="12">
+                <TextBlock.Text>
+                    <MultiBinding Converter="{StaticResource DateTimeToShortTimeConverter}">
+                        <Binding Mode="OneWay" Path="#Root.Sunrise" />
+                        <Binding Mode="OneWay" Path="#Root.TimeFormat" />
+                    </MultiBinding>
+                </TextBlock.Text>
+            </TextBlock>
         </StackPanel>
         <StackPanel
             Grid.Row="2"
@@ -89,10 +96,14 @@
                 Opacity="0.4"
                 Text="{x:Static i18n:Resources.TitleSunset_Text}"
                 TextAlignment="Right" />
-            <TextBlock
-                FontSize="12"
-                Text="{Binding #Root.Sunset, Mode=OneWay, Converter={StaticResource DateTimeToShortTimeConverter}}"
-                TextAlignment="Right" />
+            <TextBlock FontSize="12" TextAlignment="Right">
+                <TextBlock.Text>
+                    <MultiBinding Converter="{StaticResource DateTimeToShortTimeConverter}">
+                        <Binding Mode="OneWay" Path="#Root.Sunset" />
+                        <Binding Mode="OneWay" Path="#Root.TimeFormat" />
+                    </MultiBinding>
+                </TextBlock.Text>
+            </TextBlock>
         </StackPanel>
 
         <lottie:Lottie

@@ -191,6 +191,7 @@
                         </Button>
                         <!--  HitTest is because canvas is taking focus from parent control.  -->
                         <userControls:DailyGraph
+                            TimeFormat="{Binding SelectedTimeFormat, Mode=OneWay}"
                             Interval="{Binding SelectedWeather.DayGraph.Interval}"
                             IsHitTestVisible="False"
                             MaxValue="{Binding SelectedWeather.DayGraph.MaxValue}"
@@ -243,6 +244,7 @@
                                     <Flyout Placement="Right">
                                         <StackPanel Width="400" Spacing="10">
                                             <userControls:DailyGraph
+                                                TimeFormat="{Binding SelectedTimeFormat, Mode=OneWay}"
                                                 Width="400"
                                                 Height="300"
                                                 Gradient1="LightYellow"
@@ -289,6 +291,7 @@
                             </Button>
                             <!--  HitTest is because canvas is taking focus from parent control.  -->
                             <cards:Sun
+                                TimeFormat="{Binding SelectedTimeFormat, Mode=OneWay}"
                                 IsHitTestVisible="False"
                                 Sunrise="{Binding SelectedWeather.Sunrise}"
                                 Sunset="{Binding SelectedWeather.Sunset}"
@@ -307,6 +310,7 @@
                                     <Flyout Placement="Left">
                                         <StackPanel Width="400" Spacing="10">
                                             <userControls:DailyGraph
+                                                TimeFormat="{Binding SelectedTimeFormat, Mode=OneWay}"
                                                 Width="400"
                                                 Height="300"
                                                 Gradient1="LightBlue"
@@ -361,6 +365,7 @@
                                 <Flyout Placement="Right">
                                     <StackPanel Width="400" Spacing="10">
                                         <userControls:DailyGraph
+                                            TimeFormat="{Binding SelectedTimeFormat, Mode=OneWay}"
                                             Width="400"
                                             Height="300"
                                             Gradient1="LightGray"
@@ -400,6 +405,7 @@
                                 <Flyout Placement="Top">
                                     <StackPanel Width="400" Spacing="10">
                                         <userControls:DailyGraph
+                                            TimeFormat="{Binding SelectedTimeFormat, Mode=OneWay}"
                                             Width="400"
                                             Height="300"
                                             Gradient1="Gray"
@@ -430,6 +436,7 @@
                                 <Flyout Placement="Left">
                                     <StackPanel Width="400" Spacing="10">
                                         <userControls:DailyGraph
+                                            TimeFormat="{Binding SelectedTimeFormat, Mode=OneWay}"
                                             Width="400"
                                             Height="300"
                                             Gradient1="LightYellow"
@@ -469,6 +476,7 @@
                                 <Flyout Placement="Right">
                                     <StackPanel Width="400" Spacing="10">
                                         <userControls:DailyGraph
+                                            TimeFormat="{Binding SelectedTimeFormat, Mode=OneWay}"
                                             Width="400"
                                             Height="300"
                                             Gradient1="LightYellow"
@@ -500,6 +508,7 @@
                                 <Flyout Placement="Top">
                                     <StackPanel Width="400" Spacing="10">
                                         <userControls:DailyGraph
+                                            TimeFormat="{Binding SelectedTimeFormat, Mode=OneWay}"
                                             Width="400"
                                             Height="300"
                                             Gradient1="Gray"
@@ -531,6 +540,7 @@
                                 <Flyout Placement="Left">
                                     <StackPanel Width="400" Spacing="10">
                                         <userControls:DailyGraph
+                                            TimeFormat="{Binding SelectedTimeFormat, Mode=OneWay}"
                                             Width="400"
                                             Height="300"
                                             Gradient1="LightBlue"
