@@ -13,7 +13,7 @@
     xmlns:views="clr-namespace:Drizzle.UI.Avalonia.Views"
     xmlns:vm="clr-namespace:Drizzle.UI.Shared.ViewModels"
     x:Name="Root"
-    Title="Metio Weather (Preview)"
+    Title="Metio Weather"
     Width="1280"
     Height="800"
     d:DesignHeight="1280"
@@ -144,7 +144,7 @@
                 Margin="0,0,0,2.5"
                 VerticalAlignment="Center"
                 FontSize="14">
-                Metio Weather (Preview)
+                Metio Weather
             </TextBlock>
         </StackPanel>
 
@@ -160,7 +160,6 @@
                     <ui:CommandBarButton
                         Command="{Binding DetectLocationCommand}"
                         IsCompact="True"
-                        IsEnabled="False"
                         IsVisible="{Binding IsShowDetectLocation}">
                         <ui:CommandBarButton.IconSource>
                             <ui:FontIconSource FontFamily="{StaticResource CustomIconFonts}" Glyph="&#xE911;" />
@@ -420,13 +419,13 @@
 
         <!--  Local time clock  -->
         <userControls:Clock
-            TimeFormat="{Binding SelectedTimeFormat, Mode=OneWay}"
             Grid.Row="1"
             Margin="10"
             HorizontalAlignment="Right"
             VerticalAlignment="Bottom"
             IsVisible="{Binding SelectedLocation, Mode=OneWay, Converter={x:Static ObjectConverters.IsNotNull}}"
             Opacity="0.6"
+            TimeFormat="{Binding SelectedTimeFormat, Mode=OneWay}"
             TimeZone="{Binding SelectedLocation.TimeZone}"
             ToolTip.Tip="{Binding SelectedLocation.TimeZone}" />
 

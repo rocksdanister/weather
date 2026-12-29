@@ -128,6 +128,8 @@
     <PackageReference Include="NLog.Extensions.Logging" Version="5.3.14" />
     <PackageReference Include="Octokit" Version="13.0.1" />
     <PackageReference Include="SkiaSharp" Version="3.0.0-preview.4.1" />
+    <!-- GeoClue location service on Linux. -->
+    <PackageReference Include="Tmds.DBus" Version="0.21.2" />
     <!-- Linux crash fix -->
     <PackageReference Include="SkiaSharp.NativeAssets.Linux" Version="3.0.0-preview.4.1" />
     <!--Condition below is needed to remove Avalonia.Diagnostics package from build output in Release configuration.-->
