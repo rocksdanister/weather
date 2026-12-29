@@ -1,4 +1,6 @@
 using Avalonia;
+using Avalonia.Animation;
+using Avalonia.Animation.Easings;
 using Avalonia.Controls;
 using Drizzle.Models.Enums;
 using Drizzle.Models.Shaders;
@@ -150,13 +152,34 @@ public partial class DrawControlEx : UserControl
 
     private readonly SemaphoreSlim transitionSemaphore = new(1, 1);
 
+    // Cross-fade: the new shader fades in on top while the old one stays fully opaque underneath,
+    // so the background never shows through mid-transition. The old one is removed afterwards.
+    private static readonly TimeSpan FadeDuration = TimeSpan.FromSeconds(0.65);
+
+    private static global::Avalonia.Animation.Transitions FadeInTransitions() => new()
+    {
+        new DoubleTransition
+        {
+            Property = OpacityProperty,
+            Duration = FadeDuration,
+            Easing = new SineEaseInOut()
+        }
+    };
+
+    // Class handlers are registered once (static ctor) and dispatched to the sender.
+    // Registering them in the instance ctor bound every handler to the instance that registered it,
+    // so a change on one control also ran Stop()/Start() on the others (shader restarting from time 0).
+    static DrawControlEx()
+    {
+        ShaderProperty.Changed.AddClassHandler<DrawControlEx>((s, e) => s.OnPropertyChanged(s, e));
+        IsPausedProperty.Changed.AddClassHandler<DrawControlEx>((s, e) => s.OnPropertyChanged(s, e));
+        QualityProperty.Changed.AddClassHandler<DrawControlEx>((s, _) => s.UpdatePerformance());
+        TargetFrameRateProperty.Changed.AddClassHandler<DrawControlEx>((s, _) => s.UpdatePerformance());
+    }
+
     public DrawControlEx()
     {
         InitializeComponent();
-        ShaderProperty.Changed.AddClassHandler<DrawControlEx>(OnPropertyChanged);
-        IsPausedProperty.Changed.AddClassHandler<DrawControlEx>(OnPropertyChanged);
-        QualityProperty.Changed.AddClassHandler<DrawControlEx>((s, _) => s.UpdatePerformance());
-        TargetFrameRateProperty.Changed.AddClassHandler<DrawControlEx>((s, _) => s.UpdatePerformance());
     }
 
     /// <summary>
@@ -191,6 +214,27 @@ public partial class DrawControlEx : UserControl
         TargetFrameRate :
         Math.Clamp(TargetFrameRate, 1d, model.MaxFrameRate);
 
+    private static async Task FadeInAsync(
+        DrawControl incoming,
+        DrawControl outgoing,
+        Action<bool> setIncomingVisible,
+        Action<bool> setOutgoingVisible,
+        bool hasOutgoing)
+    {
+        // Incoming on top, old one stays opaque underneath.
+        incoming.ZIndex = 1;
+        outgoing.ZIndex = 0;
+        incoming.Transitions = FadeInTransitions();
+        setIncomingVisible(true);
+
+        if (hasOutgoing)
+            await Task.Delay(FadeDuration);
+
+        // Hide instantly, it is fully covered now.
+        outgoing.Transitions = null;
+        setOutgoingVisible(false);
+    }
+
     private async void OnPropertyChanged(DrawControlEx sender, AvaloniaPropertyChangedEventArgs e)
     {
         if (e.Property == ShaderProperty)
@@ -212,11 +256,7 @@ public partial class DrawControlEx : UserControl
                     IsPausedShader1 = false;
                     IsPausedShader1 = sender.IsPaused;
 
-                    IsVisibleShader1 = true;
-                    IsVisibleShader2 = false;
-
-                    if (e.OldValue is not null)
-                        await Task.Delay(100);
+                    await FadeInAsync(ShaderControl1, ShaderControl2, v => IsVisibleShader1 = v, v => IsVisibleShader2 = v, Shader2 is not null);
                     Shader2 = null;
                 }
                 else
@@ -230,10 +270,7 @@ public partial class DrawControlEx : UserControl
                     IsPausedShader2 = false;
                     IsPausedShader2 = sender.IsPaused;
 
-                    IsVisibleShader1 = false;
-                    IsVisibleShader2 = true;
-
-                    await Task.Delay(100);
+                    await FadeInAsync(ShaderControl2, ShaderControl1, v => IsVisibleShader2 = v, v => IsVisibleShader1 = v, true);
                     Shader1 = null;
                 }
             }

@@ -99,15 +99,22 @@ public partial class DrawControl : UserControl
     private CompositionCustomVisual? customVisual;
     private DrawCompositionCustomVisualHandler? compositionHandler;
 
+    // Class handlers are registered once (static ctor) and dispatched to the sender.
+    // Registering them in the instance ctor bound every handler to the instance that registered it,
+    // so a change on one control also ran Stop()/Start() on the others (shader restarting from time 0).
+    static DrawControl()
+    {
+        ShaderProperty.Changed.AddClassHandler<DrawControl>((s, e) => s.OnPropertyChanged(s, e));
+        IsPausedProperty.Changed.AddClassHandler<DrawControl>((s, e) => s.OnPropertyChanged(s, e));
+        OpacityProperty.Changed.AddClassHandler<DrawControl>((s, e) => s.OnPropertyChanged(s, e));
+        ResolutionScaleProperty.Changed.AddClassHandler<DrawControl>((s, e) => s.OnPropertyChanged(s, e));
+        TargetFrameRateProperty.Changed.AddClassHandler<DrawControl>((s, e) => s.OnPropertyChanged(s, e));
+        IsPerformanceMetricVisibleProperty.Changed.AddClassHandler<DrawControl>((s, e) => s.OnPropertyChanged(s, e));
+    }
+
     public DrawControl()
     {
         InitializeComponent();
-        ShaderProperty.Changed.AddClassHandler<DrawControl>(OnPropertyChanged);
-        IsPausedProperty.Changed.AddClassHandler<DrawControl>(OnPropertyChanged);
-        OpacityProperty.Changed.AddClassHandler<DrawControl>(OnPropertyChanged);
-        ResolutionScaleProperty.Changed.AddClassHandler<DrawControl>(OnPropertyChanged);
-        TargetFrameRateProperty.Changed.AddClassHandler<DrawControl>(OnPropertyChanged);
-        IsPerformanceMetricVisibleProperty.Changed.AddClassHandler<DrawControl>(OnPropertyChanged);
     }
 
     protected override void OnLoaded(RoutedEventArgs e)
