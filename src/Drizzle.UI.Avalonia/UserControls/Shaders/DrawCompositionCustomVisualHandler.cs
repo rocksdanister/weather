@@ -42,10 +42,42 @@ internal class DrawCompositionCustomVisualHandler : CompositionCustomVisualHandl
     private float previousTime = 0;
     private float timeMultiplier = 1;
 
+    // Performance
+    private float resolutionScale = 1f;
+    private float targetFrameRate = 60f;
+    private TimeSpan? lastFrameTime;
+    // Offscreen (GPU) surface the shader renders into when resolutionScale < 1.
+    private SKSurface? offscreen;
+    private GRContext? offscreenContext;
+    private SKSizeI offscreenSize;
+    private static readonly SKPaint blackPaint = new() { Color = SKColors.Black };
+    private static readonly SKSamplingOptions upscaleSampling = new(SKFilterMode.Linear, SKMipmapMode.None);
+
+    // Diagnostics overlay (same as UWP)
+    private bool showMetrics;
+    private int metricFrames;
+    private TimeSpan? metricStart;
+    private float fps;
+    private SKFont? metricFont;
+    private SKPaint? metricTextPaint, metricBackgroundPaint;
+
     public override void OnMessage(object message)
     {
         if (message is not DrawPayload msg)
             return;
+
+        // Settings can be part of any message.
+        if (msg.ResolutionScale is { } scale)
+            resolutionScale = Math.Clamp(scale, 0.1f, 1f);
+        if (msg.FrameRate is { } frameRate)
+            targetFrameRate = Math.Clamp(frameRate, 1f, 240f);
+        if (msg.ShowMetrics is { } metrics && metrics != showMetrics)
+        {
+            showMetrics = metrics;
+            metricStart = null;
+            metricFrames = 0;
+            fps = 0;
+        }
 
         switch (msg)
         {
@@ -63,6 +95,7 @@ internal class DrawCompositionCustomVisualHandler : CompositionCustomVisualHandl
                     CreatePaint();
 
                     isRunning = true;
+                    lastFrameTime = null;
                     this.size = currentSize;
                     stretch = st;
                     stretchDirection = sd;
@@ -74,8 +107,19 @@ internal class DrawCompositionCustomVisualHandler : CompositionCustomVisualHandl
                 HandlerCommand: HandlerCommand.Start
             }:
                 {
+                    // Resume, don't count the paused duration as elapsed time.
                     isRunning = true;
+                    lastFrameTime = null;
                     RegisterForNextAnimationFrameUpdate();
+                    break;
+                }
+            case
+            {
+                HandlerCommand: HandlerCommand.Configure
+            }:
+                {
+                    // Redraw with new settings, even if paused.
+                    Invalidate();
                     break;
                 }
             case
@@ -107,6 +151,7 @@ internal class DrawCompositionCustomVisualHandler : CompositionCustomVisualHandl
                 {
                     ResetTime();
                     isRunning = false;
+                    lastFrameTime = null;
                     break;
                 }
             case
@@ -133,9 +178,55 @@ internal class DrawCompositionCustomVisualHandler : CompositionCustomVisualHandl
         if (!isRunning || isDisposed)
             return;
 
-        Invalidate();
+        lock (sync)
+        {
+            // Called every compositor frame (display refresh), only advance at the target frame rate.
+            var now = CompositionNow;
+            if (lastFrameTime is not { } last)
+            {
+                lastFrameTime = now;
+                Invalidate();
+            }
+            else
+            {
+                var elapsed = now - last;
+                // Small tolerance so 30fps on a 60Hz display lands on every 2nd frame instead of drifting to every 3rd.
+                var interval = TimeSpan.FromSeconds(1.0 / targetFrameRate) - TimeSpan.FromMilliseconds(1.5);
+                if (elapsed >= interval)
+                {
+                    lastFrameTime = now;
+                    UpdatePaint((float)Math.Min(elapsed.TotalSeconds, 0.1));
+                    Invalidate();
+                    CountFrame(now);
+                }
+            }
+        }
+
         RegisterForNextAnimationFrameUpdate();
     }
+
+    private void CountFrame(TimeSpan now)
+    {
+        if (!showMetrics)
+            return;
+
+        metricStart ??= now;
+        metricFrames++;
+        // Update every second.
+        var elapsed = (now - metricStart.Value).TotalSeconds;
+        if (elapsed >= 1)
+        {
+            fps = (float)(metricFrames / elapsed);
+            metricFrames = 0;
+            metricStart = now;
+        }
+    }
+
+    /// <summary>
+    /// Lerp step tuned per frame at 60fps, scaled to the real frame time so animation speed doesn't depend on fps.
+    /// </summary>
+    private static float FrameLerp(float speed, float dt) =>
+        dt <= 0 ? 0 : 1f - MathF.Pow(1f - Math.Clamp(speed, 0f, 1f), dt * 60f);
 
     private void DisposeImpl()
     {
@@ -148,6 +239,14 @@ internal class DrawCompositionCustomVisualHandler : CompositionCustomVisualHandl
             isDisposed = true;
             effect?.Dispose();
             uniforms?.Reset();
+            offscreen?.Dispose();
+            offscreen = null;
+            metricFont?.Dispose();
+            metricFont = null;
+            metricTextPaint?.Dispose();
+            metricTextPaint = null;
+            metricBackgroundPaint?.Dispose();
+            metricBackgroundPaint = null;
         }
     }
 
@@ -190,23 +289,30 @@ internal class DrawCompositionCustomVisualHandler : CompositionCustomVisualHandl
         //ref: https://skia.org/docs/user/sksl/
         children = new SKRuntimeEffectChildren(effect);
 
-        shader = effect.ToShader(uniforms, children);
-        paint = new SKPaint { Shader = shader };
+        paint = new SKPaint();
+        // Fill initial uniform values (textures etc.) so the first frame is complete.
+        UpdatePaint(0);
+        PreparePaint((float)currentSize.Width, (float)currentSize.Height);
     }
 
-    private void UpdatePaint()
+    /// <summary>
+    /// Advance animation (time, mouse, lerped uniforms, textures) by dt seconds.
+    /// </summary>
+    private void UpdatePaint(float dt)
     {
-        if (isRunning && uniforms is { } && effect is { } && paint is { })
+        // Only called from the frame loop (running) and once on create (dt = 0) to fill textures etc.
+        if (uniforms is { } && effect is { } && paint is { } && shaderModel is { })
         {
             // Time (delta)
-            time += 1f / 60f;
-            timeMultiplier = MathUtil.Lerp(timeMultiplier, shaderModel.TimeMultiplier, 0.05f);
+            time += dt;
+            timeMultiplier = MathUtil.Lerp(timeMultiplier, shaderModel.TimeMultiplier, FrameLerp(0.05f, dt));
             simulatedTime += (time - previousTime) * timeMultiplier;
             previousTime = time;
             uniforms["u_Time"] = simulatedTime;
             // Mouse
-            mouseOffset.X += (shaderModel.MouseSpeed * shaderModel.Mouse.X - mouseOffset.X) * shaderModel.MouseInertia;
-            mouseOffset.Y += (shaderModel.MouseSpeed * shaderModel.Mouse.Y - mouseOffset.Y) * shaderModel.MouseInertia;
+            var inertia = FrameLerp(shaderModel.MouseInertia, dt);
+            mouseOffset.X += (shaderModel.MouseSpeed * shaderModel.Mouse.X - mouseOffset.X) * inertia;
+            mouseOffset.Y += (shaderModel.MouseSpeed * shaderModel.Mouse.Y - mouseOffset.Y) * inertia;
             uniforms["u_Mouse"] = new[] { mouseOffset.X, mouseOffset.Y, 0f, 0f };
 
             // Update custom uniforms
@@ -229,7 +335,7 @@ internal class DrawCompositionCustomVisualHandler : CompositionCustomVisualHandl
                             var property = item.Value as FloatProperty;
                             if (property.LerpSpeed != 0)
                             { 
-                                uniformFloats[item.Value.UniformName] = MathUtil.Lerp(uniformFloats[property.UniformName], (float)property.GetValue(shaderModel), property.LerpSpeed);
+                                uniformFloats[item.Value.UniformName] = MathUtil.Lerp(uniformFloats[property.UniformName], (float)property.GetValue(shaderModel), FrameLerp(property.LerpSpeed, dt));
                                 uniforms[item.Value.UniformName] = uniformFloats[item.Value.UniformName];
                             }
                             else
@@ -264,24 +370,24 @@ internal class DrawCompositionCustomVisualHandler : CompositionCustomVisualHandl
                         throw new NotImplementedException();
                 }
             }
-
-
-            shader?.Dispose();
-            shader = effect.ToShader(uniforms, children);
-            paint.Shader = shader;
         }
     }
 
-    private void Draw(SKCanvas canvas)
+    /// <summary>
+    /// Rebuild the shader for the given output size in pixels.
+    /// </summary>
+    private void PreparePaint(float width, float height)
+    {
+        uniforms!["u_Resolution"] = new[] { width, height, 0f };
+        shader?.Dispose();
+        shader = effect!.ToShader(uniforms, children);
+        paint!.Shader = shader;
+    }
+
+    private void Draw(SKCanvas canvas, GRContext? grContext)
     {
         if (isDisposed || effect is null)
             return;
-
-        canvas.Save();
-
-        var rb = GetRenderBounds();
-        var currentSize = size ?? rb.Size;
-        //var currentSize = (Size)shaderSize;
 
         if (paint is null)
         {
@@ -289,19 +395,87 @@ internal class DrawCompositionCustomVisualHandler : CompositionCustomVisualHandl
             if (paint is null)
                 return;
         }
+
+        var rb = GetRenderBounds();
+        var currentSize = size ?? rb.Size;
+        var width = (float)currentSize.Width;
+        var height = (float)currentSize.Height;
+        if (width <= 0 || height <= 0)
+            return;
+
+        canvas.Save();
+        canvas.DrawRect(0, 0, width, height, blackPaint);
+
+        if (resolutionScale >= 0.999f)
+        {
+            // Full resolution: draw directly.
+            PreparePaint(width, height);
+            canvas.DrawRect(0, 0, width, height, paint);
+        }
         else
         {
-            uniforms = new SKRuntimeEffectUniforms(effect)
+            // Transforms don't reduce shader work (it still runs once per destination pixel),
+            // so render into a smaller surface and upscale the result.
+
+            // Physical pixels per DIP on this canvas (display scaling, stretch.)
+            var m = canvas.TotalMatrix;
+            var density = Math.Max(MathF.Sqrt(m.ScaleX * m.ScaleX + m.SkewY * m.SkewY), 0.01f);
+            var target = new SKSizeI(
+                Math.Max(1, (int)MathF.Round(width * density * resolutionScale)),
+                Math.Max(1, (int)MathF.Round(height * density * resolutionScale)));
+
+            var surface = GetOffscreen(grContext, target);
+            if (surface is not null)
             {
-                ["u_Resolution"] = new[] { (float)currentSize.Width, (float)currentSize.Height, 0f },
-            };
-            UpdatePaint();
+                // Shader sees the small surface as its full output.
+                PreparePaint(target.Width, target.Height);
+                surface.Canvas.Clear(SKColors.Black);
+                surface.Canvas.DrawRect(0, 0, target.Width, target.Height, paint);
+
+                // Upscale to the control bounds, linear filtering hides the lower resolution.
+                using var image = surface.Snapshot();
+                canvas.DrawImage(image, SKRect.Create(width, height), upscaleSampling);
+            }
         }
 
-        canvas.DrawRect(0, 0, (float)currentSize.Width, (float)currentSize.Height, new SKPaint { Color = SKColors.Black });
-        canvas.DrawRect(0, 0, (float)currentSize.Width, (float)currentSize.Height, paint);
+        if (showMetrics)
+            DrawMetrics(canvas);
 
         canvas.Restore();
+    }
+
+    /// <summary>
+    /// Offscreen surface on the compositor's GPU context, so the shader still runs on the GPU (raster fallback for software rendering.)
+    /// </summary>
+    private SKSurface? GetOffscreen(GRContext? grContext, SKSizeI target)
+    {
+        if (offscreen is not null && offscreenSize == target && offscreenContext == grContext)
+            return offscreen;
+
+        offscreen?.Dispose();
+        var info = new SKImageInfo(target.Width, target.Height, SKColorType.Rgba8888, SKAlphaType.Premul);
+        offscreen = grContext is not null ?
+            SKSurface.Create(grContext, false, info) ?? SKSurface.Create(info) :
+            SKSurface.Create(info);
+        offscreenContext = grContext;
+        offscreenSize = target;
+        return offscreen;
+    }
+
+    private void DrawMetrics(SKCanvas canvas)
+    {
+        metricFont ??= new SKFont(SKTypeface.Default, 21);
+        metricTextPaint ??= new SKPaint { Color = SKColors.White, IsAntialias = true };
+        metricBackgroundPaint ??= new SKPaint { Color = new SKColor(0, 0, 0, 75) };
+
+        var text = fps > 0 ?
+            $"fps: {fps:F2} ({1000f / fps:F1}ms) scale: {resolutionScale * 100:F0}%" :
+            $"fps: -- scale: {resolutionScale * 100:F0}%";
+        // Control has -25 margin (cropping), offset so it lines up with the UWP overlay.
+        const float x = 25f + 75f, y = 25f + 57f, padding = 10f;
+        var textWidth = metricFont.MeasureText(text, out var textBounds);
+        canvas.DrawRect(x, y, textWidth + padding * 2, textBounds.Height + padding * 2, metricBackgroundPaint);
+        canvas.DrawText(text, x + padding, y + padding - textBounds.Top, SKTextAlign.Left, metricFont, metricTextPaint);
     }
 
     public override void OnRender(ImmediateDrawingContext context)
@@ -354,7 +528,7 @@ internal class DrawCompositionCustomVisualHandler : CompositionCustomVisualHandl
                 {
                     return;
                 }
-                Draw(canvas);
+                Draw(canvas, lease!.GrContext);
             }
         }
     }

@@ -6,5 +6,7 @@ internal enum HandlerCommand
     Pause,
     Stop,
     Update,
+    // Resolution scale / frame rate / metrics changed.
+    Configure,
     Dispose
 }

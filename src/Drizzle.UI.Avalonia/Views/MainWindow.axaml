@@ -78,7 +78,12 @@
 
         <!--  Background  -->
         <Grid Grid.RowSpan="2">
-            <shaderControls:DrawControlEx IsPaused="{Binding IsPausedShader}" Shader="{Binding SelectedShader.Model}" />
+            <shaderControls:DrawControlEx
+                IsPaused="{Binding IsPausedShader}"
+                IsPerformanceMetricVisible="{Binding IsDiagnosticVisible}"
+                Quality="{Binding SelectedShaderQuality}"
+                Shader="{Binding SelectedShader.Model}"
+                TargetFrameRate="{Binding TargetFrameRate}" />
             <userControls:ImageEx IsVisible="{Binding IsFallbackBackground}" Source="{Binding FallbackBackground}" />
             <!--  Improve visibility  -->
             <Rectangle Fill="{DynamicResource SystemAltLowColor}" IsHitTestVisible="False" />

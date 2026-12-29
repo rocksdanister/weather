@@ -262,10 +262,39 @@
                     <ui:SettingsExpander.Footer>
                         <ComboBox MinWidth="165" SelectedIndex="{Binding SelectedAppPerformanceIndex, Mode=TwoWay}">
                             <ComboBoxItem Content="{x:Static i18n:Resources.QualityPotato_Content}" />
-                            <ComboBoxItem Content="{x:Static i18n:Resources.QualityPerformance_Content}" IsEnabled="False" />
+                            <ComboBoxItem Content="{x:Static i18n:Resources.QualityPerformance_Content}" />
                             <ComboBoxItem Content="{x:Static i18n:Resources.QualityQuality_Content}" />
+                            <!--  Dynamic resolution is not implemented in Avalonia yet (UWP only.)  -->
                             <ComboBoxItem Content="{x:Static i18n:Resources.QualityDynamic_Content}" IsEnabled="False" />
                         </ComboBox>
+                    </ui:SettingsExpander.Footer>
+                </ui:SettingsExpander>
+
+                <ui:SettingsExpander
+                    Description="{x:Static i18n:Resources.FrameRateSettings_Description}"
+                    Header="{x:Static i18n:Resources.FrameRateSettings_Header}"
+                    IconSource="Video"
+                    IsEnabled="{Binding !ShellVm.IsFallbackBackground}">
+                    <ui:SettingsExpander.Footer>
+                        <Border
+                            BorderBrush="#11F2F2F2"
+                            BorderThickness="1"
+                            ClipToBounds="True"
+                            CornerRadius="5">
+                            <!--  Index into UserSettingsConstants.FrameRates  -->
+                            <ListBox
+                                Padding="-2.5"
+                                Background="{DynamicResource SystemAltLowColor}"
+                                Classes="WeatherUnitListBox"
+                                ItemsPanel="{StaticResource WeatherUnitListBoxItemPanelTemplate}"
+                                SelectedIndex="{Binding SelectedTargetFrameRateIndex, Mode=TwoWay}">
+                                <TextBlock HorizontalAlignment="Center">15</TextBlock>
+                                <TextBlock HorizontalAlignment="Center">24</TextBlock>
+                                <TextBlock HorizontalAlignment="Center">30</TextBlock>
+                                <TextBlock HorizontalAlignment="Center">45</TextBlock>
+                                <TextBlock HorizontalAlignment="Center">60</TextBlock>
+                            </ListBox>
+                        </Border>
                     </ui:SettingsExpander.Footer>
                 </ui:SettingsExpander>
 
@@ -284,6 +313,12 @@
                     </ui:SettingsExpander.IconSource>
                     <ui:SettingsExpander.Footer>
                         <CheckBox IsChecked="{Binding BackgroundPauseAudio, Mode=TwoWay}" />
+                    </ui:SettingsExpander.Footer>
+                </ui:SettingsExpander>
+
+                <ui:SettingsExpander Header="{x:Static i18n:Resources.ShowDiagnosticsSettings_Header}" IconSource="Code">
+                    <ui:SettingsExpander.Footer>
+                        <CheckBox IsChecked="{Binding DiagnosticsVisible, Mode=TwoWay}" />
                     </ui:SettingsExpander.Footer>
                 </ui:SettingsExpander>
 

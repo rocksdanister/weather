@@ -63,6 +63,39 @@ public partial class DrawControl : UserControl
         set { SetValue(IsPausedProperty, value); }
     }
 
+    public static readonly StyledProperty<double> ResolutionScaleProperty =
+        AvaloniaProperty.Register<DrawControl, double>(nameof(ResolutionScale), 1d);
+
+    /// <summary>
+    /// Render the shader at a fraction (0.1 - 1) of the control's pixel size, upscaled.
+    /// </summary>
+    public double ResolutionScale
+    {
+        get { return GetValue(ResolutionScaleProperty); }
+        set { SetValue(ResolutionScaleProperty, value); }
+    }
+
+    public static readonly StyledProperty<double> TargetFrameRateProperty =
+        AvaloniaProperty.Register<DrawControl, double>(nameof(TargetFrameRate), 60d);
+
+    public double TargetFrameRate
+    {
+        get { return GetValue(TargetFrameRateProperty); }
+        set { SetValue(TargetFrameRateProperty, value); }
+    }
+
+    public static readonly StyledProperty<bool> IsPerformanceMetricVisibleProperty =
+        AvaloniaProperty.Register<DrawControl, bool>(nameof(IsPerformanceMetricVisible), false);
+
+    /// <summary>
+    /// Show fps and render scale overlay.
+    /// </summary>
+    public bool IsPerformanceMetricVisible
+    {
+        get { return GetValue(IsPerformanceMetricVisibleProperty); }
+        set { SetValue(IsPerformanceMetricVisibleProperty, value); }
+    }
+
     private CompositionCustomVisual? customVisual;
     private DrawCompositionCustomVisualHandler? compositionHandler;
 
@@ -72,6 +105,9 @@ public partial class DrawControl : UserControl
         ShaderProperty.Changed.AddClassHandler<DrawControl>(OnPropertyChanged);
         IsPausedProperty.Changed.AddClassHandler<DrawControl>(OnPropertyChanged);
         OpacityProperty.Changed.AddClassHandler<DrawControl>(OnPropertyChanged);
+        ResolutionScaleProperty.Changed.AddClassHandler<DrawControl>(OnPropertyChanged);
+        TargetFrameRateProperty.Changed.AddClassHandler<DrawControl>(OnPropertyChanged);
+        IsPerformanceMetricVisibleProperty.Changed.AddClassHandler<DrawControl>(OnPropertyChanged);
     }
 
     protected override void OnLoaded(RoutedEventArgs e)
@@ -90,6 +126,8 @@ public partial class DrawControl : UserControl
         ElementComposition.SetElementChildVisual(this, customVisual);
 
         LayoutUpdated += OnLayoutUpdated;
+
+        Configure();
 
         customVisual.Size = new Vector2((float)Bounds.Size.Width, (float)Bounds.Size.Height);
         customVisual.SendHandlerMessage(
@@ -120,6 +158,12 @@ public partial class DrawControl : UserControl
         else if (e.Property == OpacityProperty)
         {
             IsVisible = Opacity != 0;
+        }
+        else if (e.Property == ResolutionScaleProperty
+            || e.Property == TargetFrameRateProperty
+            || e.Property == IsPerformanceMetricVisibleProperty)
+        {
+            Configure();
         }
     }
 
@@ -163,6 +207,16 @@ public partial class DrawControl : UserControl
                 Bounds.Size,
                 Stretch, 
                 StretchDirection));
+    }
+
+    private void Configure()
+    {
+        customVisual?.SendHandlerMessage(
+            new DrawPayload(
+                HandlerCommand.Configure,
+                ResolutionScale: (float)ResolutionScale,
+                FrameRate: (float)TargetFrameRate,
+                ShowMetrics: IsPerformanceMetricVisible));
     }
 
     private void Stop()

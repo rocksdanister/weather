@@ -1,6 +1,8 @@
 using Avalonia;
 using Avalonia.Controls;
+using Drizzle.Models.Enums;
 using Drizzle.Models.Shaders;
+using System;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -83,6 +85,69 @@ public partial class DrawControlEx : UserControl
     public static readonly StyledProperty<bool> IsVisibleShader2Property =
         AvaloniaProperty.Register<DrawControlEx, bool>(nameof(IsVisibleShader2), false);
 
+    public ShaderQuality Quality
+    {
+        get => GetValue(QualityProperty);
+        set => SetValue(QualityProperty, value);
+    }
+
+    public static readonly StyledProperty<ShaderQuality> QualityProperty =
+        AvaloniaProperty.Register<DrawControlEx, ShaderQuality>(nameof(Quality), ShaderQuality.optimized);
+
+    public double TargetFrameRate
+    {
+        get => GetValue(TargetFrameRateProperty);
+        set => SetValue(TargetFrameRateProperty, value);
+    }
+
+    public static readonly StyledProperty<double> TargetFrameRateProperty =
+        AvaloniaProperty.Register<DrawControlEx, double>(nameof(TargetFrameRate), 60d);
+
+    public bool IsPerformanceMetricVisible
+    {
+        get => GetValue(IsPerformanceMetricVisibleProperty);
+        set => SetValue(IsPerformanceMetricVisibleProperty, value);
+    }
+
+    public static readonly StyledProperty<bool> IsPerformanceMetricVisibleProperty =
+        AvaloniaProperty.Register<DrawControlEx, bool>(nameof(IsPerformanceMetricVisible), false);
+
+    public double ResolutionScale1
+    {
+        get => GetValue(ResolutionScale1Property);
+        private set => SetValue(ResolutionScale1Property, value);
+    }
+
+    public static readonly StyledProperty<double> ResolutionScale1Property =
+        AvaloniaProperty.Register<DrawControlEx, double>(nameof(ResolutionScale1), 1d);
+
+    public double ResolutionScale2
+    {
+        get => GetValue(ResolutionScale2Property);
+        private set => SetValue(ResolutionScale2Property, value);
+    }
+
+    public static readonly StyledProperty<double> ResolutionScale2Property =
+        AvaloniaProperty.Register<DrawControlEx, double>(nameof(ResolutionScale2), 1d);
+
+    public double FrameRate1
+    {
+        get => GetValue(FrameRate1Property);
+        private set => SetValue(FrameRate1Property, value);
+    }
+
+    public static readonly StyledProperty<double> FrameRate1Property =
+        AvaloniaProperty.Register<DrawControlEx, double>(nameof(FrameRate1), 60d);
+
+    public double FrameRate2
+    {
+        get => GetValue(FrameRate2Property);
+        private set => SetValue(FrameRate2Property, value);
+    }
+
+    public static readonly StyledProperty<double> FrameRate2Property =
+        AvaloniaProperty.Register<DrawControlEx, double>(nameof(FrameRate2), 60d);
+
     private readonly SemaphoreSlim transitionSemaphore = new(1, 1);
 
     public DrawControlEx()
@@ -90,7 +155,41 @@ public partial class DrawControlEx : UserControl
         InitializeComponent();
         ShaderProperty.Changed.AddClassHandler<DrawControlEx>(OnPropertyChanged);
         IsPausedProperty.Changed.AddClassHandler<DrawControlEx>(OnPropertyChanged);
+        QualityProperty.Changed.AddClassHandler<DrawControlEx>((s, _) => s.UpdatePerformance());
+        TargetFrameRateProperty.Changed.AddClassHandler<DrawControlEx>((s, _) => s.UpdatePerformance());
     }
+
+    /// <summary>
+    /// Re-apply scale/frame rate to both shaders after a settings change.
+    /// </summary>
+    private void UpdatePerformance()
+    {
+        if (Shader1 is not null)
+        {
+            ResolutionScale1 = GetResolutionScale(Shader1, ResolutionScale1);
+            FrameRate1 = GetFrameRate(Shader1);
+        }
+        if (Shader2 is not null)
+        {
+            ResolutionScale2 = GetResolutionScale(Shader2, ResolutionScale2);
+            FrameRate2 = GetFrameRate(Shader2);
+        }
+    }
+
+    // Same rules as UWP D2D1AnimatedPixelShaderPanelEx.
+    private double GetResolutionScale(ShaderModel model, double current) => Quality switch
+    {
+        ShaderQuality.optimized or ShaderQuality.dynamic => model.ScaleFactor,
+        ShaderQuality.maximum => model.MaxScaleFactor,
+        // Shader is turned off (fallback background is shown.)
+        ShaderQuality.none => current,
+        _ => throw new NotImplementedException(),
+    };
+
+    // Frame rate is capped by the shader's MaxFrameRate unless quality is maximum.
+    private double GetFrameRate(ShaderModel model) => Quality == ShaderQuality.maximum ?
+        TargetFrameRate :
+        Math.Clamp(TargetFrameRate, 1d, model.MaxFrameRate);
 
     private async void OnPropertyChanged(DrawControlEx sender, AvaloniaPropertyChangedEventArgs e)
     {
@@ -103,6 +202,12 @@ public partial class DrawControlEx : UserControl
                 var newShader = e.NewValue as ShaderModel;
                 if (Shader1 is null)
                 {
+                    // Settings first, so the shader starts at the right scale.
+                    if (newShader is not null)
+                    {
+                        ResolutionScale1 = GetResolutionScale(newShader, ResolutionScale1);
+                        FrameRate1 = GetFrameRate(newShader);
+                    }
                     Shader1 = newShader;
                     IsPausedShader1 = false;
                     IsPausedShader1 = sender.IsPaused;
@@ -116,6 +221,11 @@ public partial class DrawControlEx : UserControl
                 }
                 else
                 {
+                    if (newShader is not null)
+                    {
+                        ResolutionScale2 = GetResolutionScale(newShader, ResolutionScale2);
+                        FrameRate2 = GetFrameRate(newShader);
+                    }
                     Shader2 = newShader;
                     IsPausedShader2 = false;
                     IsPausedShader2 = sender.IsPaused;
@@ -138,4 +248,4 @@ public partial class DrawControlEx : UserControl
             IsPausedShader1 = IsPausedShader2 = isPaused;
         }
     }
-}
+}

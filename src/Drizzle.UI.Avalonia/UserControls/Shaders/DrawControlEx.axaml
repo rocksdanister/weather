@@ -19,6 +19,9 @@
     <Grid Margin="-25">
         <shaderControls:DrawControl
             IsPaused="{Binding #Root.IsPausedShader1}"
+            IsPerformanceMetricVisible="{Binding #Root.IsPerformanceMetricVisible}"
+            ResolutionScale="{Binding #Root.ResolutionScale1}"
+            TargetFrameRate="{Binding #Root.FrameRate1}"
             Opacity="{Binding #Root.IsVisibleShader1, Mode=OneWay, Converter={StaticResource BoolToOpacityConverter}}"
             Shader="{Binding #Root.Shader1}">
             <shaderControls:DrawControl.Transitions>
@@ -32,6 +35,9 @@
         </shaderControls:DrawControl>
         <shaderControls:DrawControl
             IsPaused="{Binding #Root.IsPausedShader2}"
+            IsPerformanceMetricVisible="{Binding #Root.IsPerformanceMetricVisible}"
+            ResolutionScale="{Binding #Root.ResolutionScale2}"
+            TargetFrameRate="{Binding #Root.FrameRate2}"
             Opacity="{Binding #Root.IsVisibleShader2, Mode=OneWay, Converter={StaticResource BoolToOpacityConverter}}"
             Shader="{Binding #Root.Shader2}">
             <shaderControls:DrawControl.Transitions>
