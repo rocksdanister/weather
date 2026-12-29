@@ -688,4 +688,19 @@ Au fost aplicate setări optime pentru a asigura cea mai bună performanță pen
   <data name="WmoWeatherString99" xml:space="preserve">
     <value>Furtună cu Grindină Abundentă</value>
   </data>
+  <data name="TimeFormatSettingsItemSystemDefault.Content" xml:space="preserve">
+    <value>Same as System</value>
+  </data>
+  <data name="TimeFormatSettingsItem12Hr.Content" xml:space="preserve">
+    <value>12-hour</value>
+  </data>
+  <data name="TimeFormatSettingsItem24Hr.Content" xml:space="preserve">
+    <value>24-hour</value>
+  </data>
+  <data name="TimeFormatSettings.Header" xml:space="preserve">
+    <value>Time format</value>
+  </data>
+  <data name="InfoServerUnavailableError.Message" xml:space="preserve">
+    <value>Weather service is temporarily unavailable.</value>
+  </data>
 </root>

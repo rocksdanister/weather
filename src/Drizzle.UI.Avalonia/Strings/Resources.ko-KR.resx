@@ -118,7 +118,7 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="AboutMe.Text" xml:space="preserve">
-    <value>안녕하세요, 저는 Rocksdanister라고 알려진 Dani John입니다. 저는 이런 유용한 소프트웨어를 만듭니다. 시간을 내어 제 작품을 봐주셔서 감사합니다.</value>
+    <value>안녕하세요, 저는 Dani John입니다. rockdanister로도 알려져 있습니다. 저는 이런 재미있는 소프트웨어를 만듭니다. 제 작업을 봐주셔서 감사합니다.</value>
   </data>
   <data name="AirQualityIndex0" xml:space="preserve">
     <value>좋음</value>
@@ -686,5 +686,20 @@
   </data>
   <data name="WmoWeatherString99" xml:space="preserve">
     <value>번개 동반 및 강한 우박</value>
+  </data>
+  <data name="TimeFormatSettingsItemSystemDefault.Content" xml:space="preserve">
+    <value>Same as System</value>
+  </data>
+  <data name="TimeFormatSettingsItem12Hr.Content" xml:space="preserve">
+    <value>12-hour</value>
+  </data>
+  <data name="TimeFormatSettingsItem24Hr.Content" xml:space="preserve">
+    <value>24-hour</value>
+  </data>
+  <data name="TimeFormatSettings.Header" xml:space="preserve">
+    <value>Time format</value>
+  </data>
+  <data name="InfoServerUnavailableError.Message" xml:space="preserve">
+    <value>Weather service is temporarily unavailable.</value>
   </data>
 </root>

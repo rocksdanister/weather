@@ -503,7 +503,7 @@ Optimal settings have been applied to ensure the best performance for your syste
     <value>Suorituskyky</value>
   </data>
   <data name="TitlePrecipitation.Text" xml:space="preserve">
-    <value>Precipitation</value>
+    <value>Sademäärä</value>
   </data>
   <data name="TitlePressure.Text" xml:space="preserve">
     <value>Ilmanpaine</value>
@@ -512,7 +512,7 @@ Optimal settings have been applied to ensure the best performance for your syste
     <value>Recommended</value>
   </data>
   <data name="TitleSpeed.Text" xml:space="preserve">
-    <value>Speed</value>
+    <value>Nopeus</value>
   </data>
   <data name="TitleSun.Text" xml:space="preserve">
     <value>Aurinko</value>
@@ -687,5 +687,20 @@ Optimal settings have been applied to ensure the best performance for your syste
   </data>
   <data name="WmoWeatherString99" xml:space="preserve">
     <value>Ukkosmyrsky ja runsaita rakeita</value>
+  </data>
+  <data name="TimeFormatSettingsItemSystemDefault.Content" xml:space="preserve">
+    <value>Same as System</value>
+  </data>
+  <data name="TimeFormatSettingsItem12Hr.Content" xml:space="preserve">
+    <value>12-hour</value>
+  </data>
+  <data name="TimeFormatSettingsItem24Hr.Content" xml:space="preserve">
+    <value>24-hour</value>
+  </data>
+  <data name="TimeFormatSettings.Header" xml:space="preserve">
+    <value>Time format</value>
+  </data>
+  <data name="InfoServerUnavailableError.Message" xml:space="preserve">
+    <value>Weather service is temporarily unavailable.</value>
   </data>
 </root>

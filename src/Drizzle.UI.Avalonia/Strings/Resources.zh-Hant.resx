@@ -232,8 +232,8 @@
     <value>此系統的圖形處理器 (GPU) 無法滿足 DirectX 12 的執行需求，故有些功能已被停用。</value>
   </data>
   <data name="DescPerformanceNotify.Text" xml:space="preserve">
-    <value>The graphics processor on your system does not meet the recommended requirements.
-Optimal settings have been applied to ensure the best performance for your system. You may adjust these settings manually, but this could impact performance.</value>
+    <value>您的系統的圖形處理器未符合建議需求。
+已經依據您的系統配備套用最佳效能的設定，您可以手動調整，但可能會影響整體系統效能。</value>
   </data>
   <data name="DescriptionDownloadRequired.Text" xml:space="preserve">
     <value>此功能需要下載額外的檔案</value>
@@ -341,10 +341,10 @@ Optimal settings have been applied to ensure the best performance for your syste
     <value>重新整理</value>
   </data>
   <data name="RendererSettings.Description" xml:space="preserve">
-    <value>Visual rendering method</value>
+    <value>視覺渲染方式</value>
   </data>
   <data name="RendererSettings.Header" xml:space="preserve">
-    <value>Graphics</value>
+    <value>圖形</value>
   </data>
   <data name="RestoreDefault.Text" xml:space="preserve">
     <value>重設為預設值</value>
@@ -368,7 +368,7 @@ Optimal settings have been applied to ensure the best performance for your syste
     <value>速度</value>
   </data>
   <data name="ShowDiagnosticsSettings.Header" xml:space="preserve">
-    <value>Show diagnostics</value>
+    <value>顯示診斷結果</value>
   </data>
   <data name="SnowDepth.Header" xml:space="preserve">
     <value>深度</value>
@@ -509,7 +509,7 @@ Optimal settings have been applied to ensure the best performance for your syste
     <value>氣壓</value>
   </data>
   <data name="TitleRecommended.Text" xml:space="preserve">
-    <value>Recommended</value>
+    <value>建議的</value>
   </data>
   <data name="TitleSpeed.Text" xml:space="preserve">
     <value>速率</value>
@@ -687,5 +687,20 @@ Optimal settings have been applied to ensure the best performance for your syste
   </data>
   <data name="WmoWeatherString99" xml:space="preserve">
     <value>雷雨夾帶大冰雹</value>
+  </data>
+  <data name="TimeFormatSettingsItemSystemDefault.Content" xml:space="preserve">
+    <value>Same as System</value>
+  </data>
+  <data name="TimeFormatSettingsItem12Hr.Content" xml:space="preserve">
+    <value>12-hour</value>
+  </data>
+  <data name="TimeFormatSettingsItem24Hr.Content" xml:space="preserve">
+    <value>24-hour</value>
+  </data>
+  <data name="TimeFormatSettings.Header" xml:space="preserve">
+    <value>Time format</value>
+  </data>
+  <data name="InfoServerUnavailableError.Message" xml:space="preserve">
+    <value>Weather service is temporarily unavailable.</value>
   </data>
 </root>

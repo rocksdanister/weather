@@ -212,7 +212,7 @@
     <value>לחות יחסית הינה מדד לכמות אדי המים ביחס לאוויר בהשוואה למקסימום כמות שהאוויר יכול להחזיק בכזאת טרמפטורה. זה מבוטה באחוזים ומספק מידע אודות כמה קרוב האוויר למצב רווי.</value>
   </data>
   <data name="DescAboutPrecipitation.Text" xml:space="preserve">
-    <value>משקעים הם עומק המים שיצטבר על משטח שטוח מהתעבות של אדי מים אטמוספריים הנופלים מעננים עקב כח המשיכה. הוא כולל צורות שונות כמו גשם, שלג, גשם וברד.</value>
+    <value>משקעים הם עומק המים שיצטבר על משטח שטוח מהתעבות של אדי מים אטמוספריים הנופלים מעננים עקב כוח המשיכה. הוא כולל צורות שונות כמו גשם, שלג, גשם וברד.</value>
   </data>
   <data name="DescAboutPressure.Text" xml:space="preserve">
     <value>לחץ ברומטרי, הידוע גם בשם לחץ אטמוספרי, הוא מדד לחץ האוויר באזור נתון.</value>
@@ -688,5 +688,20 @@
   </data>
   <data name="WmoWeatherString99" xml:space="preserve">
     <value>סופת רעמים עם ברד כבד</value>
+  </data>
+  <data name="TimeFormatSettingsItemSystemDefault.Content" xml:space="preserve">
+    <value>Same as System</value>
+  </data>
+  <data name="TimeFormatSettingsItem12Hr.Content" xml:space="preserve">
+    <value>12-hour</value>
+  </data>
+  <data name="TimeFormatSettingsItem24Hr.Content" xml:space="preserve">
+    <value>24-hour</value>
+  </data>
+  <data name="TimeFormatSettings.Header" xml:space="preserve">
+    <value>Time format</value>
+  </data>
+  <data name="InfoServerUnavailableError.Message" xml:space="preserve">
+    <value>Weather service is temporarily unavailable.</value>
   </data>
 </root>

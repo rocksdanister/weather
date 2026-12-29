@@ -485,6 +485,15 @@ namespace Drizzle.UI.Avalonia.Strings {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Weather service is temporarily unavailable..
+        /// </summary>
+        public static string InfoServerUnavailableError_Message {
+            get {
+                return ResourceManager.GetString("InfoServerUnavailableError.Message", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Please restart application for settings to take effect..
         /// </summary>
         public static string InfoSettingsRestartRequest_Message {
