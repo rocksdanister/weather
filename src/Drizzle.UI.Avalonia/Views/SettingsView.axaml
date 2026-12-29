@@ -289,25 +289,14 @@
                     IconSource="Video"
                     IsEnabled="{Binding !ShellVm.IsFallbackBackground}">
                     <ui:SettingsExpander.Footer>
-                        <Border
-                            BorderBrush="#11F2F2F2"
-                            BorderThickness="1"
-                            ClipToBounds="True"
-                            CornerRadius="5">
-                            <!--  Index into UserSettingsConstants.FrameRates  -->
-                            <ListBox
-                                Padding="-2.5"
-                                Background="{DynamicResource SystemAltLowColor}"
-                                Classes="WeatherUnitListBox"
-                                ItemsPanel="{StaticResource WeatherUnitListBoxItemPanelTemplate}"
-                                SelectedIndex="{Binding SelectedTargetFrameRateIndex, Mode=TwoWay}">
-                                <TextBlock HorizontalAlignment="Center">15</TextBlock>
-                                <TextBlock HorizontalAlignment="Center">24</TextBlock>
-                                <TextBlock HorizontalAlignment="Center">30</TextBlock>
-                                <TextBlock HorizontalAlignment="Center">45</TextBlock>
-                                <TextBlock HorizontalAlignment="Center">60</TextBlock>
-                            </ListBox>
-                        </Border>
+                        <!--  Index into UserSettingsConstants.FrameRates  -->
+                        <ComboBox MinWidth="165" SelectedIndex="{Binding SelectedTargetFrameRateIndex, Mode=TwoWay}">
+                            <ComboBoxItem Content="15" />
+                            <ComboBoxItem Content="24" />
+                            <ComboBoxItem Content="30" />
+                            <ComboBoxItem Content="45" />
+                            <ComboBoxItem Content="60" />
+                        </ComboBox>
                     </ui:SettingsExpander.Footer>
                 </ui:SettingsExpander>
 
