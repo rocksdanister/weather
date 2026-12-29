@@ -1,0 +1,49 @@
+<UserControl
+    x:Class="Drizzle.UI.Avalonia.UserControls.VolumeControl"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:lottie="using:Avalonia.Labs.Lottie"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    x:Name="Root"
+    d:DesignHeight="50"
+    d:DesignWidth="250"
+    mc:Ignorable="d">
+    <StackPanel Orientation="Horizontal" Spacing="10">
+        <!--  Same as UWP: animated waves while playing, click to mute.  -->
+        <Panel
+            Width="25"
+            Height="25"
+            VerticalAlignment="Center"
+            Background="Transparent"
+            Cursor="Hand"
+            Opacity="0.65"
+            PointerPressed="Wave_PointerPressed">
+            <lottie:Lottie
+                x:Name="WaveAnimation"
+                Path="/Assets/AnimatedIcons/Waves.json"
+                Stretch="Uniform" />
+            <!--  First frame only, shown when stopped.  -->
+            <lottie:Lottie
+                x:Name="WaveStill"
+                Path="/Assets/AnimatedIcons/WavesStill.json"
+                RepeatCount="1"
+                Stretch="Uniform" />
+        </Panel>
+        <Slider
+            MinWidth="150"
+            VerticalAlignment="Center"
+            IsSnapToTickEnabled="True"
+            Maximum="100"
+            Minimum="0"
+            TickFrequency="1"
+            Value="{Binding #Root.Volume, Mode=TwoWay}" />
+        <TextBlock
+            MinWidth="25"
+            VerticalAlignment="Center"
+            FontSize="15"
+            Opacity="0.75"
+            Text="{Binding #Root.Volume, Mode=OneWay}"
+            TextAlignment="Center" />
+    </StackPanel>
+</UserControl>

@@ -279,6 +279,7 @@
                                             </ItemsPanelTemplate>
                                         </ListBox.ItemsPanel>
                                     </ListBox>
+                                    <userControls:VolumeControl HorizontalAlignment="Right" Volume="{Binding ShellVm.SoundVolume, Mode=TwoWay}" />
                                 </StackPanel>
                             </Flyout>
                         </DropDownButton.Flyout>

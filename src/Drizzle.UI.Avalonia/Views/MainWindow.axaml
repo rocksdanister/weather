@@ -33,6 +33,7 @@
             TintOpacity="0.25" />
         <!--  Converters  -->
         <converters:DateTimeToShortTimeConverter x:Key="DateTimeToShortTimeConverter" />
+        <converters:AudioVolumeToSymbolConverter x:Key="AudioVolumeToSymbolConverter" />
         <converters:StringFormatConverter x:Key="StringFormatConverter" />
         <converters:WmoWeatherToAnimatedVisualConverter x:Key="WmoWeatherToAnimatedVisualConverter" />
         <converters:WmoWeatherToStringConverter x:Key="WmoWeatherToStringConverter" />
@@ -166,9 +167,21 @@
                         </ui:CommandBarButton.IconSource>
                     </ui:CommandBarButton>
                     <ui:CommandBarButton
-                        IconSource="Mute"
+                        IconSource="{Binding SoundVolume, Mode=OneWay, Converter={StaticResource AudioVolumeToSymbolConverter}}"
                         IsCompact="True"
-                        IsEnabled="False" />
+                        ToolTip.Tip="{x:Static i18n:Resources.SoundControlTooltip_Text}">
+                        <ui:CommandBarButton.Styles>
+                            <!--  Hide the submenu chevron shown for buttons with a flyout.  -->
+                            <Style Selector="ui|CommandBarButton:flyout /template/ ui|FontIcon#SubItemChevron">
+                                <Setter Property="IsVisible" Value="False" />
+                            </Style>
+                        </ui:CommandBarButton.Styles>
+                        <ui:CommandBarButton.Flyout>
+                            <Flyout>
+                                <userControls:VolumeControl Volume="{Binding SoundVolume, Mode=TwoWay}" />
+                            </Flyout>
+                        </ui:CommandBarButton.Flyout>
+                    </ui:CommandBarButton>
                     <ui:CommandBarButton
                         Command="{Binding OpenScreensaverCommand}"
                         IsCompact="True"
