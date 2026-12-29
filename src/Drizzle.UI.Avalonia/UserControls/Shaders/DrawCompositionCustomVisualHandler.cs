@@ -46,6 +46,8 @@ internal class DrawCompositionCustomVisualHandler : CompositionCustomVisualHandl
     private float resolutionScale = 1f;
     private float targetFrameRate = 60f;
     private TimeSpan? lastFrameTime;
+    private TimeSpan nextFrameTime;
+    private static readonly TimeSpan FrameTolerance = TimeSpan.FromMilliseconds(1.5);
     // Offscreen (GPU) surface the shader renders into when resolutionScale < 1.
     private SKSurface? offscreen;
     private GRContext? offscreenContext;
@@ -182,19 +184,26 @@ internal class DrawCompositionCustomVisualHandler : CompositionCustomVisualHandl
         {
             // Called every compositor frame (display refresh), only advance at the target frame rate.
             var now = CompositionNow;
+            var interval = TimeSpan.FromSeconds(1.0 / targetFrameRate);
             if (lastFrameTime is not { } last)
             {
                 lastFrameTime = now;
+                nextFrameTime = now + interval;
                 Invalidate();
             }
             else
             {
                 var elapsed = now - last;
-                // Small tolerance so 30fps on a 60Hz display lands on every 2nd frame instead of drifting to every 3rd.
-                var interval = TimeSpan.FromSeconds(1.0 / targetFrameRate) - TimeSpan.FromMilliseconds(1.5);
-                if (elapsed >= interval)
+                // Fixed schedule instead of "time since last frame >= interval": the leftover is carried to the next frame,
+                // so the average matches the target on any refresh rate (e.g. 60fps on 100/144Hz no longer drops to 50/48).
+                // Small tolerance for vsync jitter, so 30fps on a 60Hz display lands on every 2nd frame.
+                if (now >= nextFrameTime - FrameTolerance)
                 {
                     lastFrameTime = now;
+                    nextFrameTime += interval;
+                    // Fell behind (paused, hitch, slow GPU), resync instead of rendering a burst to catch up.
+                    if (now >= nextFrameTime)
+                        nextFrameTime = now + interval;
                     UpdatePaint((float)Math.Min(elapsed.TotalSeconds, 0.1));
                     Invalidate();
                     CountFrame(now);

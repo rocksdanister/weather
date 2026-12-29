@@ -39,6 +39,29 @@ public class BackdropBlurControl : Control
 
     class BlurBehindRenderOperation : ICustomDrawOperation
     {
+        private const float BlurSigma = 10;
+        // Resolution the blur runs at, relative to the control size.
+        private const float BlurResolutionScale = 0.5f;
+        private static readonly SKSamplingOptions LinearSampling = new(SKFilterMode.Linear, SKMipmapMode.None);
+
+        // Reused while this draw operation lives (it is only recreated when the control re-renders, e.g. resize).
+        private SKSurface? _blurSurface;
+        private GRContext? _blurSurfaceContext;
+
+        private SKSurface? GetBlurSurface(GRContext? grContext, int width, int height)
+        {
+            if (_blurSurface is null
+                || _blurSurfaceContext != grContext
+                || _blurSurface.Canvas.DeviceClipBounds.Width != width
+                || _blurSurface.Canvas.DeviceClipBounds.Height != height)
+            {
+                _blurSurface?.Dispose();
+                _blurSurface = SKSurface.Create(grContext, false, new SKImageInfo(width, height, SKImageInfo.PlatformColorType, SKAlphaType.Premul));
+                _blurSurfaceContext = grContext;
+            }
+            return _blurSurface;
+        }
+
         private readonly ImmutableExperimentalAcrylicMaterial _material;
         private readonly Rect _bounds;
 
@@ -50,6 +73,8 @@ public class BackdropBlurControl : Control
 
         public void Dispose()
         {
+            _blurSurface?.Dispose();
+            _blurSurface = null;
         }
 
         public bool HitTest(Point p) => _bounds.Contains(p);
@@ -82,30 +107,55 @@ public class BackdropBlurControl : Control
             if (!skiaContext.SkCanvas.TotalMatrix.TryInvert(out var currentInvertedTransform))
                 return;
 
-            using var backgroundSnapshot = skiaContext.SkSurface.Snapshot();
-            using var backdropShader = SKShader.CreateImage(backgroundSnapshot, SKShaderTileMode.Clamp,
-                SKShaderTileMode.Clamp, currentInvertedTransform);
+            // Only copy the area behind this control (plus room for the blur), not the whole window.
+            // A full Snapshot() per control per frame was the main page bottleneck (11 full-window copies a frame).
+            var totalMatrix = skiaContext.SkCanvas.TotalMatrix;
+            var deviceBounds = totalMatrix.MapRect(SKRect.Create((float)_bounds.Width, (float)_bounds.Height));
+            var deviceScale = Math.Max(Math.Abs(totalMatrix.ScaleX), Math.Abs(totalMatrix.ScaleY));
+            var margin = (int)Math.Ceiling(BlurSigma * 3 * deviceScale) + 1;
+            var snapshotBounds = SKRectI.Ceiling(deviceBounds);
+            snapshotBounds.Inflate(margin, margin);
 
-            using var blurred = SKSurface.Create(skiaContext.GrContext, false, new SKImageInfo(
-                (int)Math.Ceiling(_bounds.Width),
-                (int)Math.Ceiling(_bounds.Height), SKImageInfo.PlatformColorType, SKAlphaType.Premul));
+            // Trimmed to the surface by Skia, null if nothing is visible.
+            using var backgroundSnapshot = skiaContext.SkSurface.Snapshot(snapshotBounds);
+            if (backgroundSnapshot is null)
+                return;
 
-            using (var filter = SKImageFilter.CreateBlur(10, 10, SKShaderTileMode.Clamp))
+            // Snapshot origin is no longer the surface origin, offset it back to device space.
+            var snapshotOrigin = new SKPoint(Math.Max(snapshotBounds.Left, 0), Math.Max(snapshotBounds.Top, 0));
+            var shaderMatrix = SKMatrix.Concat(currentInvertedTransform, SKMatrix.CreateTranslation(snapshotOrigin.X, snapshotOrigin.Y));
+            using var backdropShader = backgroundSnapshot.ToShader(SKShaderTileMode.Clamp,
+                SKShaderTileMode.Clamp, LinearSampling, shaderMatrix);
+
+            // Blur at reduced resolution: a sigma 10 blur has no detail left that needs full resolution,
+            // so this is visually the same at a fraction of the cost. The surface is reused between frames.
+            var blurWidth = Math.Max(1, (int)Math.Ceiling(_bounds.Width * BlurResolutionScale));
+            var blurHeight = Math.Max(1, (int)Math.Ceiling(_bounds.Height * BlurResolutionScale));
+            var blurred = GetBlurSurface(skiaContext.GrContext, blurWidth, blurHeight);
+            if (blurred is null)
+                return;
+
+            var blurCanvas = blurred.Canvas;
+            blurCanvas.Clear();
+            blurCanvas.Save();
+            // Sigma is in local units, Skia scales it with the canvas matrix.
+            blurCanvas.Scale(BlurResolutionScale);
+            using (var filter = SKImageFilter.CreateBlur(BlurSigma, BlurSigma, SKShaderTileMode.Clamp))
             using (var blurPaint = new SKPaint
             {
                 Shader = backdropShader,
                 ImageFilter = filter
             })
-            blurred.Canvas.DrawRect(0, 0, (float)_bounds.Width, (float)_bounds.Height, blurPaint);
+                blurCanvas.DrawRect(0, 0, (float)_bounds.Width, (float)_bounds.Height, blurPaint);
+            blurCanvas.Restore();
 
+            // Upscale back to the control size.
             using (var blurSnap = blurred.Snapshot())
-            using (var blurSnapShader = SKShader.CreateImage(blurSnap))
-            using (var blurSnapPaint = new SKPaint
-            {
-                Shader = blurSnapShader,
-                IsAntialias = false
-            })
-                skiaContext.SkCanvas.DrawRect(0, 0, (float)_bounds.Width, (float)_bounds.Height, blurSnapPaint);
+                skiaContext.SkCanvas.DrawImage(
+                    blurSnap,
+                    SKRect.Create((float)_bounds.Width * BlurResolutionScale, (float)_bounds.Height * BlurResolutionScale),
+                    SKRect.Create((float)_bounds.Width, (float)_bounds.Height),
+                    LinearSampling);
 
             using var acrylicPaint = new SKPaint();
             acrylicPaint.IsAntialias = true;
