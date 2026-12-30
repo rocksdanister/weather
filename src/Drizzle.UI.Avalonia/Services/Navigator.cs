@@ -39,9 +39,9 @@ public class Navigator : INavigator
             _ => throw new NotImplementedException()
         };
 
-        if (Frame is Frame control)
+        if (Frame is FAFrame control)
         {
-            // Issue: DrillInNavigationTransitionInfo causes weekday-selector ListBox to be not fully populated.
+            // Issue: FADrillInNavigationTransitionInfo causes weekday-selector ListBox to be not fully populated.
             control.Navigate(type, navArgs);
             ContentPageChanged?.Invoke(this, contentPage);
         }
@@ -49,9 +49,9 @@ public class Navigator : INavigator
 
     public void ToScreensaver()
     {
-        if (Frame is Frame control && control.Content?.GetType() != typeof(ScreensaverView))
+        if (Frame is FAFrame control && control.Content?.GetType() != typeof(ScreensaverView))
         {
-            control.Navigate(typeof(ScreensaverView), null, new SlideNavigationTransitionInfo());
+            control.Navigate(typeof(ScreensaverView), null, new FASlideNavigationTransitionInfo());
             ContentPageChanged?.Invoke(this, ContentPageType.Screensaver);
         }
     }

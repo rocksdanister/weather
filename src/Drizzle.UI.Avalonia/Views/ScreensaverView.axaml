@@ -180,7 +180,7 @@
                 <Grid>
                     <userControls:BackdropBlurControl />
                     <Button Command="{Binding GoBackCommand}" IsVisible="{Binding !IsFullScreen}">
-                        <ui:SymbolIcon FontSize="18" Symbol="Back" />
+                        <ui:FASymbolIcon FontSize="18" Symbol="Back" />
                     </Button>
                 </Grid>
             </Border>
@@ -195,10 +195,10 @@
                         <userControls:BackdropBlurControl />
                         <Grid>
                             <Button Command="{Binding FullScreenCommand}" IsVisible="{Binding !IsFullScreen, Mode=OneWay}">
-                                <ui:SymbolIcon FontSize="18" Symbol="FullScreen" />
+                                <ui:FASymbolIcon FontSize="18" Symbol="FullScreen" />
                             </Button>
                             <Button Command="{Binding FullScreenCommand}" IsVisible="{Binding IsFullScreen, Mode=OneWay}">
-                                <ui:SymbolIcon FontSize="18" Symbol="BackToWindow" />
+                                <ui:FASymbolIcon FontSize="18" Symbol="BackToWindow" />
                             </Button>
                         </Grid>
                     </Grid>
@@ -212,7 +212,7 @@
                             x:Name="SettingsPaneButton"
                             Background="Transparent"
                             BorderBrush="Transparent">
-                            <ui:SymbolIcon FontSize="18" Symbol="ImageEdit" />
+                            <ui:FASymbolIcon FontSize="18" Symbol="ImageEdit" />
                         </ToggleButton>
                     </Grid>
                 </Border>
@@ -597,7 +597,7 @@
                         Grid.Row="2"
                         HorizontalAlignment="Right"
                         Command="{Binding RestoreCommand}">
-                        <ui:SymbolIcon FontSize="18" Symbol="Refresh" />
+                        <ui:FASymbolIcon FontSize="18" Symbol="Refresh" />
                     </Button>
                 </Grid>
             </Border>

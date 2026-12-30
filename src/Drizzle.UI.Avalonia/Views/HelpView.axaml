@@ -14,21 +14,21 @@
     mc:Ignorable="d">
     <Grid>
         <StackPanel Spacing="3">
-            <ui:SettingsExpander
+            <ui:FASettingsExpander
                 ActionIconSource="ChevronRight"
                 Command="{Binding OpenWebsiteCommand}"
                 Description="{x:Static i18n:Resources.WebpageCard_Description}"
                 Header="{x:Static i18n:Resources.WebpageCard_Header}"
                 IconSource="Contact"
                 IsClickEnabled="True" />
-            <ui:SettingsExpander
+            <ui:FASettingsExpander
                 ActionIconSource="ChevronRight"
                 Command="{Binding OpenSourceCommand}"
                 Description="{x:Static i18n:Resources.SourceCodeCard_Description}"
                 Header="{x:Static i18n:Resources.SourceCodeCard_Header}"
                 IconSource="Star"
                 IsClickEnabled="True" />
-            <ui:SettingsExpander
+            <ui:FASettingsExpander
                 ActionIconSource="ChevronRight"
                 Command="{Binding OpenContactCommand}"
                 Description="{x:Static i18n:Resources.ContactCard_Description}"

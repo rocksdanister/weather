@@ -1,6 +1,5 @@
 ﻿using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
-using Avalonia.Data.Core.Plugins;
 using Avalonia.Markup.Xaml;
 using Avalonia.Threading;
 using Drizzle.Common.Constants;
@@ -81,9 +80,7 @@ public partial class App : Application
 
     public override void OnFrameworkInitializationCompleted()
     {
-        // Line below is needed to remove Avalonia data validation.
-        // Without this line you will get duplicate validations from both Avalonia and CT
-        BindingPlugins.DataValidators.RemoveAt(0);
+        // Avalonia 12: the data annotations validator is off by default, no need to remove it (was BindingPlugins.DataValidators.RemoveAt(0).)
 
         // MacOS native menu impl.
         this.DataContext = Services.GetRequiredService<AppViewModel>();

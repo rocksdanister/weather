@@ -42,51 +42,51 @@
                 </Border>
             </StackPanel>
             <!--  Socials  -->
-            <ui:CommandBar
+            <ui:FACommandBar
                 Margin="-10,0,0,0"
                 HorizontalAlignment="Center"
                 OverflowButtonVisibility="Collapsed">
-                <ui:CommandBar.PrimaryCommands>
-                    <ui:CommandBarButton
+                <ui:FACommandBar.PrimaryCommands>
+                    <ui:FACommandBarButton
                         Command="{Binding OpenPersonalWebsiteCommand}"
                         IconSource="Contact"
                         ToolTip.Tip="https://rocksdanister.com" />
-                    <ui:CommandBarButton Command="{Binding OpenGithubCommand}" ToolTip.Tip="https://github.com/rocksdanister">
-                        <ui:CommandBarButton.IconSource>
-                            <ui:FontIconSource FontFamily="{StaticResource CustomIconFonts}" Glyph="&#xE907;" />
-                        </ui:CommandBarButton.IconSource>
-                    </ui:CommandBarButton>
-                    <ui:CommandBarButton Command="{Binding OpenTwitterCommand}" ToolTip.Tip="https://twitter.com/rocksdanister">
-                        <ui:CommandBarButton.IconSource>
-                            <ui:FontIconSource FontFamily="{StaticResource CustomIconFonts}" Glyph="&#xE909;" />
-                        </ui:CommandBarButton.IconSource>
-                    </ui:CommandBarButton>
-                    <ui:CommandBarButton Command="{Binding OpenYoutubeCommand}" ToolTip.Tip="https://www.youtube.com/@rocksdanister">
-                        <ui:CommandBarButton.IconSource>
-                            <ui:FontIconSource FontFamily="{StaticResource CustomIconFonts}" Glyph="&#xE90a;" />
-                        </ui:CommandBarButton.IconSource>
-                    </ui:CommandBarButton>
-                    <ui:CommandBarButton Command="{Binding OpenEmailCommand}" ToolTip.Tip="awoo.git@gmail.com">
-                        <ui:CommandBarButton.IconSource>
-                            <ui:FontIconSource FontFamily="{StaticResource CustomIconFonts}" Glyph="&#xE906;" />
-                        </ui:CommandBarButton.IconSource>
-                    </ui:CommandBarButton>
-                </ui:CommandBar.PrimaryCommands>
-            </ui:CommandBar>
+                    <ui:FACommandBarButton Command="{Binding OpenGithubCommand}" ToolTip.Tip="https://github.com/rocksdanister">
+                        <ui:FACommandBarButton.IconSource>
+                            <ui:FAFontIconSource FontFamily="{StaticResource CustomIconFonts}" Glyph="&#xE907;" />
+                        </ui:FACommandBarButton.IconSource>
+                    </ui:FACommandBarButton>
+                    <ui:FACommandBarButton Command="{Binding OpenTwitterCommand}" ToolTip.Tip="https://twitter.com/rocksdanister">
+                        <ui:FACommandBarButton.IconSource>
+                            <ui:FAFontIconSource FontFamily="{StaticResource CustomIconFonts}" Glyph="&#xE909;" />
+                        </ui:FACommandBarButton.IconSource>
+                    </ui:FACommandBarButton>
+                    <ui:FACommandBarButton Command="{Binding OpenYoutubeCommand}" ToolTip.Tip="https://www.youtube.com/@rocksdanister">
+                        <ui:FACommandBarButton.IconSource>
+                            <ui:FAFontIconSource FontFamily="{StaticResource CustomIconFonts}" Glyph="&#xE90a;" />
+                        </ui:FACommandBarButton.IconSource>
+                    </ui:FACommandBarButton>
+                    <ui:FACommandBarButton Command="{Binding OpenEmailCommand}" ToolTip.Tip="awoo.git@gmail.com">
+                        <ui:FACommandBarButton.IconSource>
+                            <ui:FAFontIconSource FontFamily="{StaticResource CustomIconFonts}" Glyph="&#xE906;" />
+                        </ui:FACommandBarButton.IconSource>
+                    </ui:FACommandBarButton>
+                </ui:FACommandBar.PrimaryCommands>
+            </ui:FACommandBar>
             <!--  Update  -->
-            <ui:SettingsExpander Header="{Binding AppVersion}" IconSource="Refresh">
-                <ui:SettingsExpander.Footer>
+            <ui:FASettingsExpander Header="{Binding AppVersion}" IconSource="Refresh">
+                <ui:FASettingsExpander.Footer>
                     <Button Command="{Binding CheckUpdateCommand}" Content="{x:Static i18n:Resources.CheckUpdate_Content}" />
-                </ui:SettingsExpander.Footer>
-            </ui:SettingsExpander>
-            <ui:InfoBar
+                </ui:FASettingsExpander.Footer>
+            </ui:FASettingsExpander>
+            <ui:FAInfoBar
                 Margin="0,-5,0,0"
                 IsClosable="False"
                 IsOpen="{Binding UpdateNotificationMessage, Mode=OneWay, Converter={x:Static ObjectConverters.IsNotNull}}"
                 IsVisible="{Binding UpdateNotificationMessage, Mode=OneWay, Converter={x:Static ObjectConverters.IsNotNull}}"
                 Message="{Binding UpdateNotificationMessage}"
                 Severity="{Binding UpdateNotificationType, Mode=OneWay, Converter={StaticResource NotificationToInfoBarSeverityConverter}}">
-                <ui:InfoBar.ActionButton>
+                <ui:FAInfoBar.ActionButton>
                     <Grid>
                         <HyperlinkButton
                             Content="{x:Static i18n:Resources.TitleDownload_Content}"
@@ -97,9 +97,9 @@
                             IsVisible="{Binding !IsUpdateAvailable}"
                             NavigateUri="https://github.com/rocksdanister/weather/releases" />
                     </Grid>
-                </ui:InfoBar.ActionButton>
+                </ui:FAInfoBar.ActionButton>
 
-            </ui:InfoBar>
+            </ui:FAInfoBar>
             <!--  Contributors  -->
             <Border
                 Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"

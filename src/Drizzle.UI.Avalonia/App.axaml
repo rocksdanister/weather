@@ -10,6 +10,11 @@
     <Application.Styles>
         <labs:ControlThemes />
         <sty:FluentAvaloniaTheme />
+        <!--  FluentAvalonia 3.1 window decorations template ignores TitleBarDecorations="...without Title" (Avalonia's Fluent theme hides it),
+              so hide the drawn title text ourselves. Set per window via WindowDrawnDecorations.TitleBarDecorations.  -->
+        <Style Selector="WindowDrawnDecorations:not(:has-title) /template/ TextBlock#TitleTextBlock">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
     </Application.Styles>
     <Application.Resources>
         <ResourceDictionary>

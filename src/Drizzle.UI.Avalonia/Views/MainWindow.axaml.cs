@@ -211,11 +211,20 @@ public partial class MainWindow : Window
         locationSearchCts?.Cancel();
         locationSearchCts?.Dispose();
         locationSearchCts = new CancellationTokenSource();
+        var token = locationSearchCts.Token;
 
-        // Reduce fetch request, wait till user idle.
-        await Task.Delay(500, locationSearchCts.Token);
+        try
+        {
+            // Reduce fetch request, wait till user idle.
+            await Task.Delay(500, token);
+        }
+        catch (OperationCanceledException)
+        {
+            // User typed again, a newer search replaced this one.
+            return [];
+        }
 
-        if (!locationSearchCts.Token.IsCancellationRequested)
+        if (!token.IsCancellationRequested)
         {
             await shellVm.FetchLocations(searchText);
             return shellVm.SearchSuggestions;
@@ -234,7 +243,7 @@ public partial class MainWindow : Window
         shellVm.IsIdle = userIdleStopeWatch.Elapsed > userIdleTimeout;
     }
 
-    private void ErrorInfoBar_Closed(FluentAvalonia.UI.Controls.InfoBar sender, FluentAvalonia.UI.Controls.InfoBarClosedEventArgs args)
+    private void ErrorInfoBar_Closed(FluentAvalonia.UI.Controls.FAInfoBar sender, FluentAvalonia.UI.Controls.FAInfoBarClosedEventArgs args)
     {
         // Clear error message
         shellVm.ErrorMessage = null;

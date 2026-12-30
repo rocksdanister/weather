@@ -22,6 +22,7 @@
     Background="Black"
     ExtendClientAreaToDecorationsHint="True"
     Icon="/Assets/Application/icon_128.ico"
+    WindowDrawnDecorations.TitleBarDecorations="MinimizeButton, MaximizeButton, CloseButton"
     mc:Ignorable="d">
 
     <Window.Resources>
@@ -105,8 +106,8 @@
             ItemsSource="{Binding SearchSuggestions}"
             KeyUp="AutoCompleteBox_KeyUp"
             MinimumPrefixLength="0"
+            PlaceholderText="Search a place"
             SelectionChanged="AutoCompleteBox_SelectionChanged"
-            Watermark="Search a place"
             ZIndex="1">
             <AutoCompleteBox.ItemTemplate>
                 <DataTemplate>
@@ -155,58 +156,58 @@
             IsVisible="{Binding IsMainPage}"
             ZIndex="1">
             <!--  Right  -->
-            <ui:CommandBar HorizontalAlignment="Right" DefaultLabelPosition="Right">
-                <ui:CommandBar.PrimaryCommands>
-                    <ui:CommandBarButton
+            <ui:FACommandBar HorizontalAlignment="Right" DefaultLabelPosition="Right">
+                <ui:FACommandBar.PrimaryCommands>
+                    <ui:FACommandBarButton
                         Command="{Binding DetectLocationCommand}"
                         IsCompact="True"
                         IsVisible="{Binding IsShowDetectLocation}">
-                        <ui:CommandBarButton.IconSource>
-                            <ui:FontIconSource FontFamily="{StaticResource CustomIconFonts}" Glyph="&#xE911;" />
-                        </ui:CommandBarButton.IconSource>
-                    </ui:CommandBarButton>
-                    <ui:CommandBarButton
+                        <ui:FACommandBarButton.IconSource>
+                            <ui:FAFontIconSource FontFamily="{StaticResource CustomIconFonts}" Glyph="&#xE911;" />
+                        </ui:FACommandBarButton.IconSource>
+                    </ui:FACommandBarButton>
+                    <ui:FACommandBarButton
                         IconSource="{Binding SoundVolume, Mode=OneWay, Converter={StaticResource AudioVolumeToSymbolConverter}}"
                         IsCompact="True"
                         ToolTip.Tip="{x:Static i18n:Resources.SoundControlTooltip_Text}">
-                        <ui:CommandBarButton.Styles>
+                        <ui:FACommandBarButton.Styles>
                             <!--  Hide the submenu chevron shown for buttons with a flyout.  -->
-                            <Style Selector="ui|CommandBarButton:flyout /template/ ui|FontIcon#SubItemChevron">
+                            <Style Selector="ui|FACommandBarButton:flyout /template/ ui|FAFontIcon#SubItemChevron">
                                 <Setter Property="IsVisible" Value="False" />
                             </Style>
-                        </ui:CommandBarButton.Styles>
-                        <ui:CommandBarButton.Flyout>
+                        </ui:FACommandBarButton.Styles>
+                        <ui:FACommandBarButton.Flyout>
                             <Flyout>
                                 <userControls:VolumeControl Volume="{Binding SoundVolume, Mode=TwoWay}" />
                             </Flyout>
-                        </ui:CommandBarButton.Flyout>
-                    </ui:CommandBarButton>
-                    <ui:CommandBarButton
+                        </ui:FACommandBarButton.Flyout>
+                    </ui:FACommandBarButton>
+                    <ui:FACommandBarButton
                         Command="{Binding OpenScreensaverCommand}"
                         IsCompact="True"
                         IsEnabled="{Binding !IsFallbackBackground}">
-                        <ui:CommandBarButton.IconSource>
-                            <ui:FontIconSource FontFamily="{StaticResource FluentSystemIcons-Regular}" Glyph="&#xE728;" />
-                        </ui:CommandBarButton.IconSource>
-                    </ui:CommandBarButton>
-                    <ui:CommandBarSeparator />
-                    <ui:CommandBarButton
+                        <ui:FACommandBarButton.IconSource>
+                            <ui:FAFontIconSource FontFamily="{StaticResource FluentSystemIcons-Regular}" Glyph="&#xE728;" />
+                        </ui:FACommandBarButton.IconSource>
+                    </ui:FACommandBarButton>
+                    <ui:FACommandBarSeparator />
+                    <ui:FACommandBarButton
                         Command="{Binding OpenSettingsCommand}"
                         IconSource="Setting"
                         IsCompact="True" />
-                </ui:CommandBar.PrimaryCommands>
-                <ui:CommandBar.SecondaryCommands>
-                    <ui:CommandBarButton
+                </ui:FACommandBar.PrimaryCommands>
+                <ui:FACommandBar.SecondaryCommands>
+                    <ui:FACommandBarButton
                         MinWidth="125"
                         Command="{Binding OpenHelpCommand}"
                         IconSource="Help"
                         Label="{x:Static i18n:Resources.AppBarHelp_Label}" />
-                    <ui:CommandBarButton
+                    <ui:FACommandBarButton
                         Command="{Binding OpenAboutCommand}"
                         IconSource="Message"
                         Label="{x:Static i18n:Resources.AppBarAbout_Label}" />
-                </ui:CommandBar.SecondaryCommands>
-            </ui:CommandBar>
+                </ui:FACommandBar.SecondaryCommands>
+            </ui:FACommandBar>
             <!--  Left  -->
             <ToggleButton
                 x:Name="LocationPaneButton"
@@ -313,7 +314,7 @@
                                             <Setter Property="TextBlock.Foreground" Value="{DynamicResource ButtonForegroundPointerOver}" />
                                         </Style>
                                     </Button.Styles>
-                                    <ui:SymbolIcon
+                                    <ui:FASymbolIcon
                                         FontSize="12"
                                         Opacity="0.75"
                                         Symbol="Delete" />
@@ -341,7 +342,7 @@
                     MinHeight="25"
                     Orientation="Horizontal"
                     Spacing="2">
-                    <ui:SymbolIcon
+                    <ui:FASymbolIcon
                         Margin="0,2.5,5,0"
                         FontSize="12"
                         Symbol="Refresh" />
@@ -414,7 +415,7 @@
         <!--  Main Content  -->
         <!--  Disabling cache because ScreensaverViewModel is transient and mtaintain UWP default behaviour.  -->
         <ScrollViewer Grid.Row="1" Margin="5,15,5,15">
-            <ui:Frame x:Name="MainFrame" CacheSize="0" />
+            <ui:FAFrame x:Name="MainFrame" CacheSize="0" />
         </ScrollViewer>
 
         <!--  Local time clock  -->
@@ -430,35 +431,35 @@
             ToolTip.Tip="{Binding SelectedLocation.TimeZone}" />
 
         <!--  Welcome message  -->
-        <ui:TeachingTip
+        <ui:FATeachingTip
             BorderBrush="LightBlue"
             BorderThickness="0,3,0,0"
             IsOpen="{Binding IsFirstRun}"
             PlacementMargin="0,20,-15,0"
             PreferredPlacement="TopRight">
             <views:WelcomeView />
-        </ui:TeachingTip>
+        </ui:FATeachingTip>
         <!--  Updated notification  -->
-        <ui:TeachingTip
+        <ui:FATeachingTip
             BorderBrush="{DynamicResource ThemeAccentBrush}"
             BorderThickness="0,3,0,0"
             IsOpen="{Binding IsAppUpdated}"
             PlacementMargin="0,20,-15,0"
             PreferredPlacement="TopRight">
             <views:UpdateCompletedView />
-        </ui:TeachingTip>
+        </ui:FATeachingTip>
         <!--  Update available notification  -->
-        <ui:TeachingTip
+        <ui:FATeachingTip
             BorderBrush="Green"
             BorderThickness="0,3,0,0"
             IsOpen="{Binding IsAppUpdateAvailable}"
             PlacementMargin="0,20,-15,0"
             PreferredPlacement="TopRight">
             <views:UpdateAvailableView />
-        </ui:TeachingTip>
+        </ui:FATeachingTip>
 
         <!--  Error notification  -->
-        <ui:InfoBar
+        <ui:FAInfoBar
             Title="{x:Static i18n:Resources.InfoError_Title}"
             Grid.Row="1"
             Closed="ErrorInfoBar_Closed"
@@ -471,6 +472,6 @@
                 </ScrollViewer>
                 <HyperlinkButton Content="{x:Static i18n:Resources.LearnMore_Content}" NavigateUri="https://github.com/rocksdanister/weather/wiki/Frequently-Asked-Questions-(FAQ)" />
             </StackPanel>
-        </ui:InfoBar>
+        </ui:FAInfoBar>
     </Grid>
 </Window>

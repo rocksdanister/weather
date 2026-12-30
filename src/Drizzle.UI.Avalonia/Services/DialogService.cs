@@ -20,7 +20,7 @@ public class DialogService : IDialogService
 
     public async Task ShowHelpDialogAsync()
     {
-        await new ContentDialog()
+        await new FAContentDialog()
         {
             Title = resources.GetString("StringHelp"),
             CloseButtonText = resources.GetString("StringOk"),
@@ -30,7 +30,7 @@ public class DialogService : IDialogService
 
     public async Task ShowAboutDialogAsync()
     {
-        var dialog = new ContentDialog()
+        var dialog = new FAContentDialog()
         {
             Title = resources.GetString("StringAbout"),
             CloseButtonText = resources.GetString("StringOk"),
@@ -43,7 +43,7 @@ public class DialogService : IDialogService
     public async Task ShowSettingsDialogAsync()
     {
         var vm = App.Services.GetRequiredService<SettingsViewModel>();
-        var dialog = new ContentDialog()
+        var dialog = new FAContentDialog()
         {
             Title = resources.GetString("StringSettings"),
             CloseButtonText = resources.GetString("StringOk"),
@@ -60,13 +60,13 @@ public class DialogService : IDialogService
     public async Task<string> ShowDepthCreationDialogAsync()
     {
         var vm = App.Services.GetRequiredService<DepthEstimateViewModel>();
-        var depthDialog = new ContentDialog
+        var depthDialog = new FAContentDialog
         {
             Title = resources.GetString("StringDepthApprox"),
             Content = new DepthEstimateView(vm),
             PrimaryButtonText = resources.GetString("StringContinue"),
             SecondaryButtonText = resources.GetString("StringCancel"),
-            DefaultButton = ContentDialogButton.Primary,
+            DefaultButton = FAContentDialogButton.Primary,
             SecondaryButtonCommand = vm.CancelCommand,
             PrimaryButtonCommand = vm.RunCommand,
             IsPrimaryButtonEnabled = vm.IsModelExists,
@@ -74,7 +74,7 @@ public class DialogService : IDialogService
         vm.OnRequestClose += (_, _) => depthDialog.Hide();
         depthDialog.Closing += (s, e) =>
         {
-            if (e.Result == ContentDialogResult.Primary)
+            if (e.Result == FAContentDialogResult.Primary)
                 e.Cancel = true;
         };
         //binding canExecute not working

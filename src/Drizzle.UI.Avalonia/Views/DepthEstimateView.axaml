@@ -63,7 +63,7 @@
                 IsVisible="{Binding IsRunning}" />
         </Grid>
         <!--  Download model  -->
-        <ui:InfoBar
+        <ui:FAInfoBar
             Title="{x:Static i18n:Resources.TitleDownloadRequired_Text}"
             Margin="-1.25"
             VerticalAlignment="Top"
@@ -72,13 +72,13 @@
             IsOpen="{Binding !IsModelExists}"
             Message="{x:Static i18n:Resources.DescriptionDownloadRequired_Text}"
             Severity="Informational">
-            <ui:InfoBar.ActionButton>
+            <ui:FAInfoBar.ActionButton>
                 <Button Command="{Binding DownloadModelCommand}" Content="{x:Static i18n:Resources.TitleDownload_Content}" />
-            </ui:InfoBar.ActionButton>
+            </ui:FAInfoBar.ActionButton>
             <ProgressBar Margin="-42.5,0,2.5,0" Value="{Binding ModelDownloadProgress}" />
-        </ui:InfoBar>
+        </ui:FAInfoBar>
         <!--  Error  -->
-        <ui:InfoBar
+        <ui:FAInfoBar
             Title="{x:Static i18n:Resources.InfoError_Title}"
             Margin="-1.25"
             VerticalAlignment="Top"
@@ -91,6 +91,6 @@
                 </ScrollViewer>
                 <HyperlinkButton Content="https://github.com/rocksdanister/weather/wiki/Machine-Learning" NavigateUri="https://github.com/rocksdanister/weather/wiki/Machine-Learning" />
             </StackPanel>
-        </ui:InfoBar>
+        </ui:FAInfoBar>
     </Grid>
 </UserControl>

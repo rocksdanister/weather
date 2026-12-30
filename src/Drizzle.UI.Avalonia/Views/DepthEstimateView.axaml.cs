@@ -14,7 +14,7 @@ public partial class DepthEstimateView : UserControl
         this.DataContext = viewModel;
     }
 
-    private void ErrorInfoBar_Closing(FluentAvalonia.UI.Controls.InfoBar sender, FluentAvalonia.UI.Controls.InfoBarClosingEventArgs args)
+    private void ErrorInfoBar_Closing(FluentAvalonia.UI.Controls.FAInfoBar sender, FluentAvalonia.UI.Controls.FAInfoBarClosingEventArgs args)
     {
         viewModel.ErrorText = null;
     }

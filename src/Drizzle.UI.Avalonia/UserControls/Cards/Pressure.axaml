@@ -7,7 +7,6 @@
     xmlns:i18n="clr-namespace:Drizzle.UI.Avalonia.Strings"
     xmlns:lottie="using:Avalonia.Labs.Lottie"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    xmlns:svg="clr-namespace:Avalonia.Svg.Skia;assembly=Avalonia.Svg.Skia"
     x:Name="Root"
     d:DesignHeight="450"
     d:DesignWidth="800"
@@ -45,8 +44,27 @@
             VerticalAlignment="Center"
             IsVisible="{Binding #Root.Value, Mode=OneWay, Converter={x:Static ObjectConverters.IsNotNull}}"
             Opacity="0.4"
-            Source="{SvgImage avares://Drizzle.UI.Avalonia/Assets/UserControls/icons8-barometer.svg}"
-            Stretch="UniformToFill" />
+            Stretch="UniformToFill">
+            <!--  Was {SvgImage avares://Drizzle.UI.Avalonia/Assets/UserControls/icons8-barometer.svg}, inlined to drop the Svg library dependency.  -->
+            <Image.Source>
+                <DrawingImage>
+                    <DrawingGroup>
+                        <DrawingGroup.Transform>
+                            <ScaleTransform ScaleX="0.55292" ScaleY="0.55292" />
+                        </DrawingGroup.Transform>
+                        <!--  SVG viewBox (0,0,256,256), keeps the same bounds/sizing as the SVG.  -->
+                        <GeometryDrawing Brush="Transparent" Geometry="M0,0 H463 V463 H0 Z" />
+                        <GeometryDrawing Brush="#87EEF4F9" Geometry="M410.531,179c0,71.29 -41.68,132.85 -102,161.64v18.36c0,23.167 -18.215,44 -45,44v44c0,8.84 -7.16,16 -16,16h-32c-8.84,0 -16,-7.16 -16,-16v-44c-26.707,0 -45,-20.75 -45,-44v-18.36c-60.32,-28.79 -102,-90.35 -102,-161.64c0,-98.86 80.141,-179 179.001,-179c98.86,0 178.999,80.14 178.999,179z" />
+                        <GeometryDrawing Brush="#D6D6D6" Geometry="M154.531,340.64v18.36c0,23.167 18.215,44 45,44v44c0,8.836 7.163,16 16,16h32c8.837,0 16,-7.164 16,-16v-44c26.707,0 45,-20.75 45,-44v-18.36c-48.496,23.146 -105.445,23.174 -154,0z" />
+                        <GeometryDrawing Brush="#87EEF7FF" Geometry="M304.986,50.387c-113.605,-15.879 -217.703,89.084 -201.872,202.437c2.464,17.644 -21.68,25.353 -29.995,9.597c-61.918,-117.327 22.537,-262.422 158.413,-262.421c29.973,0 58.229,7.368 83.051,20.392c15.778,8.279 8.05,32.461 -9.597,29.995z" />
+                        <GeometryDrawing Brush="#FFFFFF" Geometry="M336.188,74.343c-92.924,-92.921 -252.662,-27.274 -252.662,105.657c0,37.129 14.691,75 43.348,103.657c3.124,3.123 8.189,3.123 11.313,0l20,-20c3.125,-3.125 3.125,-8.189 0,-11.314c-3.124,-3.123 -8.189,-3.123 -11.313,0l-14.175,14.176c-19.443,-21.905 -30.904,-49.299 -32.863,-78.519h7.695c4.418,0 8,-3.582 8,-8c0,-4.418 -3.582,-8 -8,-8h-7.815c3.464,-67.142 57.036,-120.796 123.815,-124.763v7.763c0,4.418 3.582,8 8,8c4.418,0 8,-3.582 8,-8v-7.763c66.531,3.952 119.807,57.163 123.763,123.763h-7.763c-4.418,0 -8,3.582 -8,8c0,4.418 3.582,8 8,8h7.765c-1.758,29.597 -13.244,57.346 -32.932,79.519l-14.176,-14.176c-3.125,-3.123 -8.189,-3.123 -11.314,0c-3.124,3.125 -3.124,8.189 0,11.314c21.573,21.573 21.239,22.343 25.657,22.343c2.048,0 4.095,-0.781 5.657,-2.343c57.844,-57.846 57.851,-151.461 0,-209.314z" />
+                        <GeometryDrawing Brush="#D6D6D6" Geometry="M269.531,291h-76c-4.418,0 -8,-3.582 -8,-8c0,-4.418 3.582,-8 8,-8h76c4.418,0 8,3.582 8,8c0,4.418 -3.582,8 -8,8z" />
+                        <GeometryDrawing Brush="#909090" Geometry="M308.531,340.64c-0.004,7.431 -0.003,11.887 -0.002,14.605c0.001,3.167 -1.862,6.043 -4.76,7.322c-45.858,20.238 -98.598,20.248 -144.478,-0.001c-2.898,-1.279 -4.762,-4.156 -4.76,-7.324c0.002,-2.654 0.004,-7.051 0,-14.602c48.496,23.146 105.445,23.174 154,0z" />
+                        <GeometryDrawing Brush="#909090" Geometry="M263.531,403v12.97c0,4.418 -3.582,8 -8,8h-48c-4.418,0 -8,-3.582 -8,-8v-12.97z" />
+                    </DrawingGroup>
+                </DrawingImage>
+            </Image.Source>
+        </Image>
 
         <StackPanel
             Grid.RowSpan="2"

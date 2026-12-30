@@ -43,13 +43,13 @@
             HorizontalAlignment="Center"
             VerticalAlignment="Center"
             IsVisible="{Binding #Root.Value, Mode=OneWay, Converter={x:Static ObjectConverters.IsNotNull}}">
-            <ui:ProgressRing
+            <ui:FAProgressRing
                 Width="100"
                 Height="100"
                 Foreground="#55FFFFFF"
                 IsIndeterminate="False"
                 Value="{Binding #Root.Value}" />
-            <ui:ProgressRing
+            <ui:FAProgressRing
                 Width="100"
                 Height="100"
                 Foreground="#10FFFFFF"

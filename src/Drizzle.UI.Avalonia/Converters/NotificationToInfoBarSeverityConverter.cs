@@ -11,15 +11,15 @@ public class NotificationToInfoBarSeverityConverter : IValueConverter
     public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
         if (value is null)
-            return InfoBarSeverity.Informational;
+            return FAInfoBarSeverity.Informational;
 
         return (AppNotification)value switch
         {
-            AppNotification.information => InfoBarSeverity.Informational,
-            AppNotification.warning => InfoBarSeverity.Warning,
-            AppNotification.success => InfoBarSeverity.Success,
-            AppNotification.error => InfoBarSeverity.Error,
-            _ => (object)InfoBarSeverity.Informational,
+            AppNotification.information => FAInfoBarSeverity.Informational,
+            AppNotification.warning => FAInfoBarSeverity.Warning,
+            AppNotification.success => FAInfoBarSeverity.Success,
+            AppNotification.error => FAInfoBarSeverity.Error,
+            _ => (object)FAInfoBarSeverity.Informational,
         };
     }
 
