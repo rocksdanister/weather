@@ -128,8 +128,8 @@
     <PackageReference Include="NLog" Version="6.2.2" />
     <PackageReference Include="NLog.Extensions.Logging" Version="6.3.0" />
     <PackageReference Include="Octokit" Version="14.0.0" />
-    <!-- GeoClue location service on Linux. -->
-    <PackageReference Include="Tmds.DBus" Version="0.95.2" />
+    <!-- GeoClue location service on Linux. Same version Avalonia.FreeDesktop (Linux backend) already ships, so no extra library in the app. -->
+    <PackageReference Include="Tmds.DBus.Protocol" Version="0.94.1" />
   </ItemGroup>
 
   <ItemGroup>

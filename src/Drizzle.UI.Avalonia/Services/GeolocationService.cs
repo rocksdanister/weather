@@ -2,7 +2,7 @@
 using Drizzle.Common.Services;
 using System;
 using System.Threading.Tasks;
-using Tmds.DBus;
+using Tmds.DBus.Protocol;
 
 namespace Drizzle.UI.Avalonia.Services;
 
@@ -18,8 +18,14 @@ public class GeolocationService : IGeolocationService
     private const string DesktopId = "com.rocksdanister.MetioWeather";
     // GeoClue accuracy levels: 1 country, 4 city, 5 neighborhood, 6 street, 8 exact. City is enough for weather.
     private const uint CityAccuracyLevel = 4;
-    private const string GeoClueService = "org.freedesktop.GeoClue2";
     private static readonly TimeSpan LocationTimeout = TimeSpan.FromSeconds(30);
+
+    private const string GeoClueService = "org.freedesktop.GeoClue2";
+    private const string ManagerPath = "/org/freedesktop/GeoClue2/Manager";
+    private const string ManagerInterface = "org.freedesktop.GeoClue2.Manager";
+    private const string ClientInterface = "org.freedesktop.GeoClue2.Client";
+    private const string LocationInterface = "org.freedesktop.GeoClue2.Location";
+    private const string PropertiesInterface = "org.freedesktop.DBus.Properties";
 
     private readonly IResourceService resources;
 
@@ -37,45 +43,65 @@ public class GeolocationService : IGeolocationService
     }
 
     // API Ref: https://www.freedesktop.org/software/geoclue/docs/
+    // Uses Tmds.DBus.Protocol, the D-Bus library Avalonia already ships on Linux (Avalonia.FreeDesktop).
     // Errors reuse the location strings shared with Windows (already translated.)
     private async Task<GeoLocation> GetGeoClueLocationAsync()
     {
         try
         {
-            using var connection = new Connection(Address.System);
+            // Own connection: GeoClue removes the client when the connection closes.
+            using var connection = new DBusConnection(DBusAddress.System
+                ?? throw new UnspecifiedException(resources.GetString("StringGeolocationErrorAccessUnspecified")));
             await connection.ConnectAsync();
 
-            var manager = connection.CreateProxy<IGeoClueManager>(GeoClueService, "/org/freedesktop/GeoClue2/Manager");
-            var client = connection.CreateProxy<IGeoClueClient>(GeoClueService, await manager.GetClientAsync());
-            await client.SetAsync("DesktopId", DesktopId);
-            await client.SetAsync("RequestedAccuracyLevel", CityAccuracyLevel);
+            var clientPath = await CallAsync<string>(connection, ManagerPath, ManagerInterface, "GetClient",
+                (m, _) => m.GetBodyReader().ReadObjectPathAsString());
+            await SetPropertyAsync(connection, clientPath, "DesktopId", (ref MessageWriter w) => w.WriteVariantString(DesktopId));
+            await SetPropertyAsync(connection, clientPath, "RequestedAccuracyLevel", (ref MessageWriter w) => w.WriteVariantUInt32(CityAccuracyLevel));
 
-            var locationUpdated = new TaskCompletionSource<ObjectPath>(TaskCreationOptions.RunContinuationsAsynchronously);
-            using var watcher = await client.WatchLocationUpdatedAsync(
-                (e) => locationUpdated.TrySetResult(e.newLocation),
-                (ex) => locationUpdated.TrySetException(ex));
+            // LocationUpdated(o old, o new)
+            var locationUpdated = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
+            // Sender null: signals carry GeoClue's unique bus name, the client path already scopes this to our client.
+            using var watcher = await connection.WatchSignalAsync<string>(null, clientPath, ClientInterface, "LocationUpdated",
+                (m, _) =>
+                {
+                    var reader = m.GetBodyReader();
+                    reader.ReadObjectPathAsString();
+                    return reader.ReadObjectPathAsString();
+                },
+                (ex, newLocation) =>
+                {
+                    if (ex is not null)
+                        locationUpdated.TrySetException(ex);
+                    else
+                        locationUpdated.TrySetResult(newLocation);
+                },
+                readerState: null, emitOnCapturedContext: false, flags: ObserverFlags.None);
 
-            await client.StartAsync();
+            await CallAsync(connection, clientPath, ClientInterface, "Start");
             try
             {
                 var locationPath = await locationUpdated.Task.WaitAsync(LocationTimeout);
-                var location = connection.CreateProxy<IGeoClueLocation>(GeoClueService, locationPath);
                 return new GeoLocation()
                 {
-                    Latitude = (float)await location.GetAsync<double>("Latitude"),
-                    Longitude = (float)await location.GetAsync<double>("Longitude")
+                    Latitude = (float)await GetDoublePropertyAsync(connection, locationPath, "Latitude"),
+                    Longitude = (float)await GetDoublePropertyAsync(connection, locationPath, "Longitude")
                 };
             }
             finally
             {
-                try { await client.StopAsync(); } catch { /* Client is removed when the connection closes anyway. */ }
+                try { await CallAsync(connection, clientPath, ClientInterface, "Stop"); } catch { /* Client is removed when the connection closes anyway. */ }
             }
         }
-        catch (DBusException ex) when (ex.ErrorName == "org.freedesktop.DBus.Error.AccessDenied")
+        catch (DBusErrorReplyException ex) when (ex.ErrorName == "org.freedesktop.DBus.Error.AccessDenied")
         {
             throw new AccessDeniedException(resources.GetString("StringGeolocationErrorAccessDenied"), ex);
         }
-        catch (DBusException ex) when (ex.ErrorName == "org.freedesktop.DBus.Error.ServiceUnknown")
+        catch (DBusErrorReplyException ex) when (ex.ErrorName == "org.freedesktop.DBus.Error.ServiceUnknown")
+        {
+            throw new UnspecifiedException(resources.GetString("StringGeolocationErrorAccessUnspecified"), ex);
+        }
+        catch (DBusConnectFailedException ex)
         {
             throw new UnspecifiedException(resources.GetString("StringGeolocationErrorAccessUnspecified"), ex);
         }
@@ -84,26 +110,40 @@ public class GeolocationService : IGeolocationService
             throw new UnspecifiedException(resources.GetString("StringGeolocationErrorAccessUnspecified"), ex);
         }
     }
-}
 
-[DBusInterface("org.freedesktop.GeoClue2.Manager")]
-public interface IGeoClueManager : IDBusObject
-{
-    Task<ObjectPath> GetClientAsync();
-}
+    private delegate void WriteArgs(ref MessageWriter writer);
 
-[DBusInterface("org.freedesktop.GeoClue2.Client")]
-public interface IGeoClueClient : IDBusObject
-{
-    Task StartAsync();
-    Task StopAsync();
-    Task<IDisposable> WatchLocationUpdatedAsync(Action<(ObjectPath oldLocation, ObjectPath newLocation)> handler, Action<Exception>? onError = null);
-    Task<T> GetAsync<T>(string prop);
-    Task SetAsync(string prop, object val);
-}
+    // MessageWriter is a ref struct, so messages are built in these non-async helpers.
+    private static Task CallAsync(DBusConnection connection, string path, string iface, string member)
+    {
+        using var writer = connection.GetMessageWriter();
+        writer.WriteMethodCallHeader(destination: GeoClueService, path: path, @interface: iface, member: member);
+        return connection.CallMethodAsync(writer.CreateMessage());
+    }
 
-[DBusInterface("org.freedesktop.GeoClue2.Location")]
-public interface IGeoClueLocation : IDBusObject
-{
-    Task<T> GetAsync<T>(string prop);
+    private static Task<T> CallAsync<T>(DBusConnection connection, string path, string iface, string member, MessageValueReader<T> reader)
+    {
+        using var writer = connection.GetMessageWriter();
+        writer.WriteMethodCallHeader(destination: GeoClueService, path: path, @interface: iface, member: member);
+        return connection.CallMethodAsync(writer.CreateMessage(), reader);
+    }
+
+    private static Task SetPropertyAsync(DBusConnection connection, string path, string property, WriteArgs writeValue)
+    {
+        using var writer = connection.GetMessageWriter();
+        writer.WriteMethodCallHeader(destination: GeoClueService, path: path, @interface: PropertiesInterface, member: "Set", signature: "ssv");
+        writer.WriteString(ClientInterface);
+        writer.WriteString(property);
+        writeValue(ref writer);
+        return connection.CallMethodAsync(writer.CreateMessage());
+    }
+
+    private static Task<double> GetDoublePropertyAsync(DBusConnection connection, string path, string property)
+    {
+        using var writer = connection.GetMessageWriter();
+        writer.WriteMethodCallHeader(destination: GeoClueService, path: path, @interface: PropertiesInterface, member: "Get", signature: "ss");
+        writer.WriteString(LocationInterface);
+        writer.WriteString(property);
+        return connection.CallMethodAsync(writer.CreateMessage(), (m, _) => m.GetBodyReader().ReadVariantValue().GetDouble());
+    }
 }
