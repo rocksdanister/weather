@@ -56,8 +56,8 @@ public class GeolocationService : IGeolocationService
 
             var clientPath = await CallAsync<string>(connection, ManagerPath, ManagerInterface, "GetClient",
                 (m, _) => m.GetBodyReader().ReadObjectPathAsString());
-            await SetPropertyAsync(connection, clientPath, "DesktopId", (ref MessageWriter w) => w.WriteVariantString(DesktopId));
-            await SetPropertyAsync(connection, clientPath, "RequestedAccuracyLevel", (ref MessageWriter w) => w.WriteVariantUInt32(CityAccuracyLevel));
+            await SetPropertyAsync(connection, clientPath, "DesktopId", DesktopId);
+            await SetPropertyAsync(connection, clientPath, "RequestedAccuracyLevel", CityAccuracyLevel);
 
             // LocationUpdated(o old, o new)
             var locationUpdated = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -111,8 +111,6 @@ public class GeolocationService : IGeolocationService
         }
     }
 
-    private delegate void WriteArgs(ref MessageWriter writer);
-
     // MessageWriter is a ref struct, so messages are built in these non-async helpers.
     private static Task CallAsync(DBusConnection connection, string path, string iface, string member)
     {
@@ -128,13 +126,23 @@ public class GeolocationService : IGeolocationService
         return connection.CallMethodAsync(writer.CreateMessage(), reader);
     }
 
-    private static Task SetPropertyAsync(DBusConnection connection, string path, string property, WriteArgs writeValue)
+    private static Task SetPropertyAsync(DBusConnection connection, string path, string property, string value)
     {
         using var writer = connection.GetMessageWriter();
         writer.WriteMethodCallHeader(destination: GeoClueService, path: path, @interface: PropertiesInterface, member: "Set", signature: "ssv");
         writer.WriteString(ClientInterface);
         writer.WriteString(property);
-        writeValue(ref writer);
+        writer.WriteVariantString(value);
+        return connection.CallMethodAsync(writer.CreateMessage());
+    }
+
+    private static Task SetPropertyAsync(DBusConnection connection, string path, string property, uint value)
+    {
+        using var writer = connection.GetMessageWriter();
+        writer.WriteMethodCallHeader(destination: GeoClueService, path: path, @interface: PropertiesInterface, member: "Set", signature: "ssv");
+        writer.WriteString(ClientInterface);
+        writer.WriteString(property);
+        writer.WriteVariantUInt32(value);
         return connection.CallMethodAsync(writer.CreateMessage());
     }
 
