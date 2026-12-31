@@ -22,21 +22,6 @@
     </Design.DataContext>
 
     <UserControl.Styles>
-        <Style Selector="Border.CardBorder">
-            <Setter Property="ClipToBounds" Value="True" />
-            <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}" />
-            <Setter Property="BorderThickness" Value="0,1,0,0" />
-            <Setter Property="CornerRadius" Value="5" />
-            <Setter Property="Effect">
-                <Setter.Value>
-                    <DropShadowDirectionEffect
-                        BlurRadius="25"
-                        Direction="45"
-                        ShadowDepth="5"
-                        Color="{DynamicResource SystemAltLowColor}" />
-                </Setter.Value>
-            </Setter>
-        </Style>
         <Style Selector="Button.CardFlyoutButton">
             <Setter Property="Padding" Value="0" />
             <Setter Property="HorizontalAlignment" Value="Stretch" />
@@ -119,64 +104,60 @@
                 Orientation="Horizontal"
                 Spacing="10">
                 <!--  Day selector/Weekly  -->
-                <Border Classes="CardBorder">
-                    <Grid Width="240">
-                        <userControls:BackdropBlurControl />
-                        <ListBox
-                            Padding="0,2,0,2"
-                            ItemsSource="{Binding SelectedLocation.Daily, Mode=OneWay}"
-                            SelectedItem="{Binding SelectedWeather, Mode=TwoWay}">
-                            <ListBox.ItemTemplate>
-                                <DataTemplate>
-                                    <Grid MinHeight="42" ToolTip.Tip="{Binding WeatherCode, Mode=OneWay, Converter={StaticResource WmoWeatherToStringConverter}}">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="25" />
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="35" />
-                                            <ColumnDefinition Width="25" />
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock
-                                            Grid.Column="0"
-                                            VerticalAlignment="Center"
-                                            Text="{Binding ForecastStartTime, Mode=OneWay, Converter={StaticResource DateTimeToDayConverter}}" />
-                                        <TextBlock
-                                            Grid.Column="1"
-                                            VerticalAlignment="Center"
-                                            Text="{Binding ForecastStartTime, Mode=OneWay, Converter={StaticResource DateTimeToDayNameConverter}, ConverterParameter=Short}" />
-                                        <lottie:Lottie
-                                            Grid.Column="2"
-                                            Width="35"
-                                            Height="35"
-                                            Margin="0,-5,0,0">
-                                            <lottie:Lottie.Path>
-                                                <MultiBinding Converter="{StaticResource WmoWeatherToAnimatedVisualConverter}">
-                                                    <Binding Mode="OneWay" Path="WeatherCode" />
-                                                    <Binding Mode="OneWay" Path="IsDaytime" />
-                                                </MultiBinding>
-                                            </lottie:Lottie.Path>
-                                        </lottie:Lottie>
-                                        <TextBlock
-                                            Grid.Column="3"
-                                            VerticalAlignment="Center"
-                                            Text="{Binding TemperatureMax, Mode=OneWay, Converter={StaticResource StringFormatConverter}, ConverterParameter='{}{0:F0}°'}"
-                                            TextAlignment="Center" />
-                                        <TextBlock
-                                            Grid.Column="4"
-                                            VerticalAlignment="Center"
-                                            Opacity="0.6"
-                                            Text="{Binding TemperatureMin, Mode=OneWay, Converter={StaticResource StringFormatConverter}, ConverterParameter='{}{0:F0}°'}"
-                                            TextAlignment="Center" />
-                                    </Grid>
-                                </DataTemplate>
-                            </ListBox.ItemTemplate>
-                        </ListBox>
-                    </Grid>
-                </Border>
+                <ContentControl Classes="Card" Width="240">
+                    <ListBox
+                        Padding="0,2,0,2"
+                        ItemsSource="{Binding SelectedLocation.Daily, Mode=OneWay}"
+                        SelectedItem="{Binding SelectedWeather, Mode=TwoWay}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid MinHeight="42" ToolTip.Tip="{Binding WeatherCode, Mode=OneWay, Converter={StaticResource WmoWeatherToStringConverter}}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="25" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="35" />
+                                        <ColumnDefinition Width="25" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock
+                                        Grid.Column="0"
+                                        VerticalAlignment="Center"
+                                        Text="{Binding ForecastStartTime, Mode=OneWay, Converter={StaticResource DateTimeToDayConverter}}" />
+                                    <TextBlock
+                                        Grid.Column="1"
+                                        VerticalAlignment="Center"
+                                        Text="{Binding ForecastStartTime, Mode=OneWay, Converter={StaticResource DateTimeToDayNameConverter}, ConverterParameter=Short}" />
+                                    <lottie:Lottie
+                                        Grid.Column="2"
+                                        Width="35"
+                                        Height="35"
+                                        Margin="0,-5,0,0">
+                                        <lottie:Lottie.Path>
+                                            <MultiBinding Converter="{StaticResource WmoWeatherToAnimatedVisualConverter}">
+                                                <Binding Mode="OneWay" Path="WeatherCode" />
+                                                <Binding Mode="OneWay" Path="IsDaytime" />
+                                            </MultiBinding>
+                                        </lottie:Lottie.Path>
+                                    </lottie:Lottie>
+                                    <TextBlock
+                                        Grid.Column="3"
+                                        VerticalAlignment="Center"
+                                        Text="{Binding TemperatureMax, Mode=OneWay, Converter={StaticResource StringFormatConverter}, ConverterParameter='{}{0:F0}°'}"
+                                        TextAlignment="Center" />
+                                    <TextBlock
+                                        Grid.Column="4"
+                                        VerticalAlignment="Center"
+                                        Opacity="0.6"
+                                        Text="{Binding TemperatureMin, Mode=OneWay, Converter={StaticResource StringFormatConverter}, ConverterParameter='{}{0:F0}°'}"
+                                        TextAlignment="Center" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </ContentControl>
                 <!--  Hourly graph  -->
-                <Border Width="540" Classes="CardBorder">
+                <ContentControl Classes="Card" Width="540">
                     <Grid>
-                        <userControls:BackdropBlurControl />
                         <Button Classes="CardFlyoutButton">
                             <Button.Flyout>
                                 <Flyout Placement="Bottom">
@@ -191,12 +172,12 @@
                         </Button>
                         <!--  HitTest is because canvas is taking focus from parent control.  -->
                         <userControls:DailyGraph
-                            TimeFormat="{Binding SelectedTimeFormat, Mode=OneWay}"
                             Interval="{Binding SelectedWeather.DayGraph.Interval}"
                             IsHitTestVisible="False"
                             MaxValue="{Binding SelectedWeather.DayGraph.MaxValue}"
                             MinValue="{Binding SelectedWeather.DayGraph.MinValue}"
                             StartTime="{Binding SelectedWeather.DayGraph.StartTime}"
+                            TimeFormat="{Binding SelectedTimeFormat, Mode=OneWay}"
                             ValueFormat="{Binding SelectedWeather.DayGraph.ValueFormat}"
                             WeatherCodes="{Binding SelectedWeather.HourlyWeatherCode}"
                             Value="{Binding SelectedWeather.DayGraph.Value}" />
@@ -223,7 +204,7 @@
                             </TextBlock>
                         </ComboBox>
                     </Grid>
-                </Border>
+                </ContentControl>
             </StackPanel>
 
             <!--  Stack 2  -->
@@ -233,50 +214,40 @@
                 Spacing="10">
                 <StackPanel Orientation="Horizontal" Spacing="10">
                     <!--  UV  -->
-                    <Border
-                        Width="240"
-                        Height="175"
-                        Classes="CardBorder">
-                        <Grid>
-                            <userControls:BackdropBlurControl />
-                            <Button Classes="CardFlyoutButton">
-                                <Button.Flyout>
-                                    <Flyout Placement="Right">
-                                        <StackPanel Width="400" Spacing="10">
-                                            <userControls:DailyGraph
-                                                TimeFormat="{Binding SelectedTimeFormat, Mode=OneWay}"
-                                                Width="400"
-                                                Height="300"
-                                                Gradient1="LightYellow"
-                                                StartTime="{Binding SelectedWeather.ForecastAQStartTime}"
-                                                ValueFormat="{}{0:F0}"
-                                                Value="{Binding SelectedWeather.HourlyUltravioletIndex}" />
-                                            <TextBlock
-                                                FontSize="13"
-                                                Opacity="0.4"
-                                                TextWrapping="Wrap">
-                                                World Health Organization UVI
-                                            </TextBlock>
-                                            <Line
-                                                Stroke="#50ffffff"
-                                                StartPoint="0,0"
-                                                EndPoint="400,0" />
-                                            <TextBlock FontWeight="SemiBold" Text="{x:Static i18n:Resources.TitleAboutUVIndex_Text}" />
-                                            <TextBlock Text="{x:Static i18n:Resources.DescAboutUVIndex_Text}" TextWrapping="Wrap" />
-                                        </StackPanel>
-                                    </Flyout>
-                                </Button.Flyout>
-                                <cards:UVI HourlyValue="{Binding SelectedWeather.HourlyUltravioletIndex}" Value="{Binding SelectedWeather.UltravioletIndex}" />
-                            </Button>
-                        </Grid>
-                    </Border>
+                    <ContentControl Classes="Card" Width="240" Height="175">
+                        <Button Classes="CardFlyoutButton">
+                            <Button.Flyout>
+                                <Flyout Placement="Right">
+                                    <StackPanel Width="400" Spacing="10">
+                                        <userControls:DailyGraph
+                                            Width="400"
+                                            Height="300"
+                                            Gradient1="LightYellow"
+                                            StartTime="{Binding SelectedWeather.ForecastAQStartTime}"
+                                            TimeFormat="{Binding SelectedTimeFormat, Mode=OneWay}"
+                                            ValueFormat="{}{0:F0}"
+                                            Value="{Binding SelectedWeather.HourlyUltravioletIndex}" />
+                                        <TextBlock
+                                            FontSize="13"
+                                            Opacity="0.4"
+                                            TextWrapping="Wrap">
+                                            World Health Organization UVI
+                                        </TextBlock>
+                                        <Line
+                                            Stroke="#50ffffff"
+                                            StartPoint="0,0"
+                                            EndPoint="400,0" />
+                                        <TextBlock FontWeight="SemiBold" Text="{x:Static i18n:Resources.TitleAboutUVIndex_Text}" />
+                                        <TextBlock Text="{x:Static i18n:Resources.DescAboutUVIndex_Text}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Flyout>
+                            </Button.Flyout>
+                            <cards:UVI HourlyValue="{Binding SelectedWeather.HourlyUltravioletIndex}" Value="{Binding SelectedWeather.UltravioletIndex}" />
+                        </Button>
+                    </ContentControl>
                     <!--  Sunrise-Sunset  -->
-                    <Border
-                        Width="290"
-                        Height="175"
-                        Classes="CardBorder">
+                    <ContentControl Classes="Card" Width="290" Height="175">
                         <Grid>
-                            <userControls:BackdropBlurControl />
                             <Button Classes="CardFlyoutButton">
                                 <Button.Flyout>
                                     <Flyout>
@@ -291,59 +262,53 @@
                             </Button>
                             <!--  HitTest is because canvas is taking focus from parent control.  -->
                             <cards:Sun
-                                TimeFormat="{Binding SelectedTimeFormat, Mode=OneWay}"
                                 IsHitTestVisible="False"
                                 Sunrise="{Binding SelectedWeather.Sunrise}"
                                 Sunset="{Binding SelectedWeather.Sunset}"
+                                TimeFormat="{Binding SelectedTimeFormat, Mode=OneWay}"
                                 TimeZone="{Binding SelectedLocation.TimeZone}" />
                         </Grid>
-                    </Border>
+                    </ContentControl>
                     <!--  Humidity  -->
-                    <Border
-                        Width="240"
-                        Height="175"
-                        Classes="CardBorder">
-                        <Grid>
-                            <userControls:BackdropBlurControl />
-                            <Button Classes="CardFlyoutButton">
-                                <Button.Flyout>
-                                    <Flyout Placement="Left">
-                                        <StackPanel Width="400" Spacing="10">
-                                            <userControls:DailyGraph
-                                                TimeFormat="{Binding SelectedTimeFormat, Mode=OneWay}"
-                                                Width="400"
-                                                Height="300"
-                                                Gradient1="LightBlue"
-                                                StartTime="{Binding SelectedWeather.ForecastStartTime}"
-                                                ValueFormat="{}{0}%"
-                                                Value="{Binding SelectedWeather.HourlyHumidity}" />
-                                            <TextBlock
-                                                IsVisible="{Binding SelectedWeather.DewPoint, Mode=OneWay, Converter={x:Static ObjectConverters.IsNotNull}}"
-                                                Opacity="0.4"
-                                                TextWrapping="Wrap">
-                                                <Run>The dew point is</Run>
-                                                <Run Text="{Binding SelectedWeather.DewPoint, Mode=OneWay, Converter={StaticResource StringFormatConverter}, ConverterParameter='{}{0:F0}'}" />
-                                                <Run Text="{Binding SelectedWeather.TemperatureUnit}" />
-                                            </TextBlock>
-                                            <Line
-                                                Stroke="#50ffffff"
-                                                StartPoint="0,0"
-                                                EndPoint="400,0" />
-                                            <TextBlock FontWeight="SemiBold" Text="{x:Static i18n:Resources.TitleAboutHumidity_Text}" />
-                                            <TextBlock Text="{x:Static i18n:Resources.DescAboutHumidity_Text}" TextWrapping="Wrap" />
-                                            <Line
-                                                Stroke="#50ffffff"
-                                                StartPoint="0,0"
-                                                EndPoint="400,0" />
-                                            <TextBlock FontWeight="SemiBold" Text="{x:Static i18n:Resources.TitleAboutDewPoint_Text}" />
-                                            <TextBlock Text="{x:Static i18n:Resources.DescAboutDewPoint_Text}" TextWrapping="Wrap" />
-                                        </StackPanel>
-                                    </Flyout>
-                                </Button.Flyout>
-                                <cards:Humidity Value="{Binding SelectedWeather.Humidity}" />
-                            </Button>
-                        </Grid>
-                    </Border>
+                    <ContentControl Classes="Card" Width="240" Height="175">
+                        <Button Classes="CardFlyoutButton">
+                            <Button.Flyout>
+                                <Flyout Placement="Left">
+                                    <StackPanel Width="400" Spacing="10">
+                                        <userControls:DailyGraph
+                                            Width="400"
+                                            Height="300"
+                                            Gradient1="LightBlue"
+                                            StartTime="{Binding SelectedWeather.ForecastStartTime}"
+                                            TimeFormat="{Binding SelectedTimeFormat, Mode=OneWay}"
+                                            ValueFormat="{}{0}%"
+                                            Value="{Binding SelectedWeather.HourlyHumidity}" />
+                                        <TextBlock
+                                            IsVisible="{Binding SelectedWeather.DewPoint, Mode=OneWay, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                            Opacity="0.4"
+                                            TextWrapping="Wrap">
+                                            <Run>The dew point is</Run>
+                                            <Run Text="{Binding SelectedWeather.DewPoint, Mode=OneWay, Converter={StaticResource StringFormatConverter}, ConverterParameter='{}{0:F0}'}" />
+                                            <Run Text="{Binding SelectedWeather.TemperatureUnit}" />
+                                        </TextBlock>
+                                        <Line
+                                            Stroke="#50ffffff"
+                                            StartPoint="0,0"
+                                            EndPoint="400,0" />
+                                        <TextBlock FontWeight="SemiBold" Text="{x:Static i18n:Resources.TitleAboutHumidity_Text}" />
+                                        <TextBlock Text="{x:Static i18n:Resources.DescAboutHumidity_Text}" TextWrapping="Wrap" />
+                                        <Line
+                                            Stroke="#50ffffff"
+                                            StartPoint="0,0"
+                                            EndPoint="400,0" />
+                                        <TextBlock FontWeight="SemiBold" Text="{x:Static i18n:Resources.TitleAboutDewPoint_Text}" />
+                                        <TextBlock Text="{x:Static i18n:Resources.DescAboutDewPoint_Text}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Flyout>
+                            </Button.Flyout>
+                            <cards:Humidity Value="{Binding SelectedWeather.Humidity}" />
+                        </Button>
+                    </ContentControl>
                 </StackPanel>
             </StackPanel>
 
@@ -354,22 +319,18 @@
                 Orientation="Horizontal"
                 Spacing="10">
                 <!--  Wind  -->
-                <Border
-                    Width="240"
-                    Height="175"
-                    Classes="CardBorder">
+                <ContentControl Classes="Card" Width="240" Height="175">
                     <Grid>
-                        <userControls:BackdropBlurControl />
                         <Button Classes="CardFlyoutButton">
                             <Button.Flyout>
                                 <Flyout Placement="Right">
                                     <StackPanel Width="400" Spacing="10">
                                         <userControls:DailyGraph
-                                            TimeFormat="{Binding SelectedTimeFormat, Mode=OneWay}"
                                             Width="400"
                                             Height="300"
                                             Gradient1="LightGray"
                                             StartTime="{Binding SelectedWeather.ForecastStartTime}"
+                                            TimeFormat="{Binding SelectedTimeFormat, Mode=OneWay}"
                                             ValueFormat="{}{0:F1}"
                                             Value="{Binding SelectedWeather.HourlyWindSpeed}" />
                                         <TextBlock Opacity="0.4" TextWrapping="Wrap">
@@ -392,24 +353,20 @@
                             Unit="{Binding SelectedWeather.WindSpeedUnit}"
                             Value="{Binding SelectedWeather.WindSpeed}" />
                     </Grid>
-                </Border>
+                </ContentControl>
                 <!--  AQI  -->
-                <Border
-                    Width="290"
-                    Height="175"
-                    Classes="CardBorder">
+                <ContentControl Classes="Card" Width="290" Height="175">
                     <Grid>
-                        <userControls:BackdropBlurControl />
                         <Button Classes="CardFlyoutButton">
                             <Button.Flyout>
                                 <Flyout Placement="Top">
                                     <StackPanel Width="400" Spacing="10">
                                         <userControls:DailyGraph
-                                            TimeFormat="{Binding SelectedTimeFormat, Mode=OneWay}"
                                             Width="400"
                                             Height="300"
                                             Gradient1="Gray"
                                             StartTime="{Binding SelectedWeather.ForecastAQStartTime}"
+                                            TimeFormat="{Binding SelectedTimeFormat, Mode=OneWay}"
                                             Value="{Binding SelectedWeather.HourlyAirQualityIndex}" />
                                         <Line
                                             Stroke="#50ffffff"
@@ -423,39 +380,33 @@
                         </Button>
                         <cards:AQI HourlyValue="{Binding SelectedWeather.HourlyAirQualityIndex}" Value="{Binding SelectedWeather.AirQualityIndex}" />
                     </Grid>
-                </Border>
+                </ContentControl>
                 <!--  Pressure  -->
-                <Border
-                    Width="240"
-                    Height="175"
-                    Classes="CardBorder">
-                    <Grid>
-                        <userControls:BackdropBlurControl />
-                        <Button Classes="CardFlyoutButton">
-                            <Button.Flyout>
-                                <Flyout Placement="Left">
-                                    <StackPanel Width="400" Spacing="10">
-                                        <userControls:DailyGraph
-                                            TimeFormat="{Binding SelectedTimeFormat, Mode=OneWay}"
-                                            Width="400"
-                                            Height="300"
-                                            Gradient1="LightYellow"
-                                            StartTime="{Binding SelectedWeather.ForecastStartTime}"
-                                            ValueFormat="{}{0:F0}"
-                                            Value="{Binding SelectedWeather.HourlyPressure}" />
-                                        <Line
-                                            Stroke="#50ffffff"
-                                            StartPoint="0,0"
-                                            EndPoint="400,0" />
-                                        <TextBlock FontWeight="SemiBold" Text="{x:Static i18n:Resources.TitleAboutPressure_Text}" />
-                                        <TextBlock Text="{x:Static i18n:Resources.DescAboutPressure_Text}" TextWrapping="Wrap" />
-                                    </StackPanel>
-                                </Flyout>
-                            </Button.Flyout>
-                            <cards:Pressure Unit="{Binding SelectedWeather.PressureUnit}" Value="{Binding SelectedWeather.Pressure}" />
-                        </Button>
-                    </Grid>
-                </Border>
+                <ContentControl Classes="Card" Width="240" Height="175">
+                    <Button Classes="CardFlyoutButton">
+                        <Button.Flyout>
+                            <Flyout Placement="Left">
+                                <StackPanel Width="400" Spacing="10">
+                                    <userControls:DailyGraph
+                                        Width="400"
+                                        Height="300"
+                                        Gradient1="LightYellow"
+                                        StartTime="{Binding SelectedWeather.ForecastStartTime}"
+                                        TimeFormat="{Binding SelectedTimeFormat, Mode=OneWay}"
+                                        ValueFormat="{}{0:F0}"
+                                        Value="{Binding SelectedWeather.HourlyPressure}" />
+                                    <Line
+                                        Stroke="#50ffffff"
+                                        StartPoint="0,0"
+                                        EndPoint="400,0" />
+                                    <TextBlock FontWeight="SemiBold" Text="{x:Static i18n:Resources.TitleAboutPressure_Text}" />
+                                    <TextBlock Text="{x:Static i18n:Resources.DescAboutPressure_Text}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Flyout>
+                        </Button.Flyout>
+                        <cards:Pressure Unit="{Binding SelectedWeather.PressureUnit}" Value="{Binding SelectedWeather.Pressure}" />
+                    </Button>
+                </ContentControl>
             </StackPanel>
 
             <!--  Stack 5  -->
@@ -465,54 +416,44 @@
                 Orientation="Horizontal"
                 Spacing="10">
                 <!--  Visibility  -->
-                <Border
-                    Width="240"
-                    Height="175"
-                    Classes="CardBorder">
-                    <Grid>
-                        <userControls:BackdropBlurControl />
-                        <Button Classes="CardFlyoutButton">
-                            <Button.Flyout>
-                                <Flyout Placement="Right">
-                                    <StackPanel Width="400" Spacing="10">
-                                        <userControls:DailyGraph
-                                            TimeFormat="{Binding SelectedTimeFormat, Mode=OneWay}"
-                                            Width="400"
-                                            Height="300"
-                                            Gradient1="LightYellow"
-                                            StartTime="{Binding SelectedWeather.ForecastStartTime}"
-                                            ValueFormat="{}{0:F1}"
-                                            Value="{Binding SelectedWeather.HourlyVisibility}" />
-                                        <Line
-                                            Stroke="#50ffffff"
-                                            StartPoint="0,0"
-                                            EndPoint="400,0" />
-                                        <TextBlock FontWeight="SemiBold" Text="{x:Static i18n:Resources.TitleAboutVisibility_Text}" />
-                                        <TextBlock Text="{x:Static i18n:Resources.DescAboutVisibility_Text}" TextWrapping="Wrap" />
-                                    </StackPanel>
-                                </Flyout>
-                            </Button.Flyout>
-                            <cards:Visibility Unit="{Binding SelectedWeather.VisibilityUnit}" Value="{Binding SelectedWeather.Visibility}" />
-                        </Button>
-                    </Grid>
-                </Border>
+                <ContentControl Classes="Card" Width="240" Height="175">
+                    <Button Classes="CardFlyoutButton">
+                        <Button.Flyout>
+                            <Flyout Placement="Right">
+                                <StackPanel Width="400" Spacing="10">
+                                    <userControls:DailyGraph
+                                        Width="400"
+                                        Height="300"
+                                        Gradient1="LightYellow"
+                                        StartTime="{Binding SelectedWeather.ForecastStartTime}"
+                                        TimeFormat="{Binding SelectedTimeFormat, Mode=OneWay}"
+                                        ValueFormat="{}{0:F1}"
+                                        Value="{Binding SelectedWeather.HourlyVisibility}" />
+                                    <Line
+                                        Stroke="#50ffffff"
+                                        StartPoint="0,0"
+                                        EndPoint="400,0" />
+                                    <TextBlock FontWeight="SemiBold" Text="{x:Static i18n:Resources.TitleAboutVisibility_Text}" />
+                                    <TextBlock Text="{x:Static i18n:Resources.DescAboutVisibility_Text}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Flyout>
+                        </Button.Flyout>
+                        <cards:Visibility Unit="{Binding SelectedWeather.VisibilityUnit}" Value="{Binding SelectedWeather.Visibility}" />
+                    </Button>
+                </ContentControl>
                 <!--  Clouds  -->
-                <Border
-                    Width="290"
-                    Height="175"
-                    Classes="CardBorder">
+                <ContentControl Classes="Card" Width="290" Height="175">
                     <Grid>
-                        <userControls:BackdropBlurControl />
                         <Button Classes="CardFlyoutButton">
                             <Button.Flyout>
                                 <Flyout Placement="Top">
                                     <StackPanel Width="400" Spacing="10">
                                         <userControls:DailyGraph
-                                            TimeFormat="{Binding SelectedTimeFormat, Mode=OneWay}"
                                             Width="400"
                                             Height="300"
                                             Gradient1="Gray"
                                             StartTime="{Binding SelectedWeather.ForecastAQStartTime}"
+                                            TimeFormat="{Binding SelectedTimeFormat, Mode=OneWay}"
                                             ValueFormat="{}{0}%"
                                             Value="{Binding SelectedWeather.HourlyCloudCover}" />
                                         <Line
@@ -527,24 +468,20 @@
                         </Button>
                         <cards:Clouds Value="{Binding SelectedWeather.CloudCover}" />
                     </Grid>
-                </Border>
+                </ContentControl>
                 <!--  Precipitation  -->
-                <Border
-                    Width="240"
-                    Height="175"
-                    Classes="CardBorder">
+                <ContentControl Classes="Card" Width="240" Height="175">
                     <Grid>
-                        <userControls:BackdropBlurControl />
                         <Button Classes="CardFlyoutButton">
                             <Button.Flyout>
                                 <Flyout Placement="Left">
                                     <StackPanel Width="400" Spacing="10">
                                         <userControls:DailyGraph
-                                            TimeFormat="{Binding SelectedTimeFormat, Mode=OneWay}"
                                             Width="400"
                                             Height="300"
                                             Gradient1="LightBlue"
                                             StartTime="{Binding SelectedWeather.ForecastStartTime}"
+                                            TimeFormat="{Binding SelectedTimeFormat, Mode=OneWay}"
                                             ValueFormat="{}{0:F3}"
                                             Value="{Binding SelectedWeather.HourlyPrecipitation}" />
                                         <Line
@@ -559,7 +496,7 @@
                         </Button>
                         <cards:Precipitation Unit="{Binding SelectedWeather.PrecipitationUnit}" Value="{Binding SelectedWeather.Precipitation}" />
                     </Grid>
-                </Border>
+                </ContentControl>
             </StackPanel>
         </Grid>
     </Grid>

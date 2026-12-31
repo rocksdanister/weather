@@ -362,9 +362,13 @@
         <!--  Add location message  -->
         <Grid
             Grid.RowSpan="2"
+            BackdropEffectCache="Volatile"
             IsHitTestVisible="False"
             IsVisible="{Binding IsShowAddLocation}">
-            <userControls:BackdropBlurControl Material="{StaticResource OverlayAcrylicMaterial}" />
+            <Grid.BackdropEffect>
+                <BlurEffect Radius="33" />
+            </Grid.BackdropEffect>
+            <userControls:AcrylicTintControl Material="{StaticResource OverlayAcrylicMaterial}" />
             <StackPanel
                 Margin="0,0,0,100"
                 HorizontalAlignment="Center"

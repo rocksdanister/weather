@@ -20,21 +20,6 @@
     mc:Ignorable="d">
 
     <UserControl.Styles>
-        <Style Selector="Border.CardBorder">
-            <Setter Property="CornerRadius" Value="5" />
-            <Setter Property="ClipToBounds" Value="True" />
-            <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}" />
-            <Setter Property="BorderThickness" Value="0,1,0,0" />
-            <Setter Property="Effect">
-                <Setter.Value>
-                    <DropShadowDirectionEffect
-                        BlurRadius="4"
-                        Direction="45"
-                        ShadowDepth="2"
-                        Color="{DynamicResource SystemAltLowColor}" />
-                </Setter.Value>
-            </Setter>
-        </Style>
         <Style Selector="ListBox.BackgroundListBox ListBoxItem">
             <Setter Property="Margin" Value="0" />
             <Setter Property="Padding" Value="1 2 1 2" />
@@ -45,6 +30,8 @@
     </UserControl.Styles>
 
     <UserControl.Resources>
+        <!--  Smaller card shadow than the main page (same as the previous Effect here: Direction 45, ShadowDepth 2, BlurRadius 4).  -->
+        <BoxShadows x:Key="CardShadow">1.4 -1.4 4 0 #33000000</BoxShadows>
         <!--  Converters  -->
         <converters:EnumToBoolConverter x:Key="EnumToBoolConverter" />
         <converters:Vector3ToColorConverter x:Key="Vector3ToColorConverter" />
@@ -173,49 +160,37 @@
 
         <Grid x:Name="InputPanel" Margin="25,5,25,0">
             <!--  Back  -->
-            <Border
-                HorizontalAlignment="Left"
-                VerticalAlignment="Top"
-                Classes="CardBorder">
-                <Grid>
-                    <userControls:BackdropBlurControl />
-                    <Button Command="{Binding GoBackCommand}" IsVisible="{Binding !IsFullScreen}">
-                        <ui:FASymbolIcon FontSize="18" Symbol="Back" />
-                    </Button>
-                </Grid>
-            </Border>
+            <ContentControl Classes="Card" HorizontalAlignment="Left" VerticalAlignment="Top">
+                <Button Command="{Binding GoBackCommand}" IsVisible="{Binding !IsFullScreen}">
+                    <ui:FASymbolIcon FontSize="18" Symbol="Back" />
+                </Button>
+            </ContentControl>
 
             <StackPanel
                 HorizontalAlignment="Right"
                 Orientation="Horizontal"
                 Spacing="5">
                 <!--  Fullscreen  -->
-                <Border Classes="CardBorder">
+                <ContentControl Classes="Card">
                     <Grid>
-                        <userControls:BackdropBlurControl />
-                        <Grid>
-                            <Button Command="{Binding FullScreenCommand}" IsVisible="{Binding !IsFullScreen, Mode=OneWay}">
-                                <ui:FASymbolIcon FontSize="18" Symbol="FullScreen" />
-                            </Button>
-                            <Button Command="{Binding FullScreenCommand}" IsVisible="{Binding IsFullScreen, Mode=OneWay}">
-                                <ui:FASymbolIcon FontSize="18" Symbol="BackToWindow" />
-                            </Button>
-                        </Grid>
+                        <Button Command="{Binding FullScreenCommand}" IsVisible="{Binding !IsFullScreen, Mode=OneWay}">
+                            <ui:FASymbolIcon FontSize="18" Symbol="FullScreen" />
+                        </Button>
+                        <Button Command="{Binding FullScreenCommand}" IsVisible="{Binding IsFullScreen, Mode=OneWay}">
+                            <ui:FASymbolIcon FontSize="18" Symbol="BackToWindow" />
+                        </Button>
                     </Grid>
-                </Border>
+                </ContentControl>
 
                 <!--  Settings button  -->
-                <Border Classes="CardBorder">
-                    <Grid>
-                        <userControls:BackdropBlurControl />
-                        <ToggleButton
-                            x:Name="SettingsPaneButton"
-                            Background="Transparent"
-                            BorderBrush="Transparent">
-                            <ui:FASymbolIcon FontSize="18" Symbol="ImageEdit" />
-                        </ToggleButton>
-                    </Grid>
-                </Border>
+                <ContentControl Classes="Card">
+                    <ToggleButton
+                        x:Name="SettingsPaneButton"
+                        Background="Transparent"
+                        BorderBrush="Transparent">
+                        <ui:FASymbolIcon FontSize="18" Symbol="ImageEdit" />
+                    </ToggleButton>
+                </ContentControl>
             </StackPanel>
         </Grid>
 

@@ -5,19 +5,65 @@
     xmlns:i18n="clr-namespace:Drizzle.UI.Avalonia.Strings"
     xmlns:labs="using:Avalonia.Labs.Controls"
     xmlns:sty="using:FluentAvalonia.Styling"
+    xmlns:userControls="clr-namespace:Drizzle.UI.Avalonia.UserControls"
     Name="Metio Weather"
     RequestedThemeVariant="Dark">
     <Application.Styles>
         <labs:ControlThemes />
         <sty:FluentAvaloniaTheme />
-        <!--  FluentAvalonia 3.1 window decorations template ignores TitleBarDecorations="...without Title" (Avalonia's Fluent theme hides it),
-              so hide the drawn title text ourselves. Set per window via WindowDrawnDecorations.TitleBarDecorations.  -->
+        <!--
+            FluentAvalonia 3.1 window decorations template ignores TitleBarDecorations="...without Title" (Avalonia's Fluent theme hides it),
+            so hide the drawn title text ourselves. Set per window via WindowDrawnDecorations.TitleBarDecorations.
+        -->
         <Style Selector="WindowDrawnDecorations:not(:has-title) /template/ TextBlock#TitleTextBlock">
             <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <!--
+            Card: <ContentControl Classes="Card" Width="..." Height="...">content</ContentControl>
+            - PART_Shadow: plain rounded shape behind the card. Not an Effect on the card: Avalonia 12 clips the Effect to the
+              card (ClipToBounds), and with the see-through backdrop blur the Effect would also shadow the card's content.
+            - PART_Card: blurs what's behind it (Avalonia 12.2+ backdrop effect, Volatile since the shader behind changes every frame),
+              AcrylicTintControl draws the acrylic tint on top.
+        -->
+        <Style Selector="ContentControl.Card">
+            <!--  TemplatedControl defaults to ClipToBounds=True, which would cut off the shadow outside the card.  -->
+            <Setter Property="ClipToBounds" Value="False" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Panel>
+                        <Border
+                            Name="PART_Shadow"
+                            Background="Transparent"
+                            BoxShadow="{DynamicResource CardShadow}"
+                            CornerRadius="5"
+                            IsHitTestVisible="False" />
+                        <Border
+                            Name="PART_Card"
+                            BackdropEffectCache="Volatile"
+                            BorderBrush="{DynamicResource CardBorderBrush}"
+                            BorderThickness="0,1,0,0"
+                            ClipToBounds="True"
+                            CornerRadius="5">
+                            <Border.BackdropEffect>
+                                <BlurEffect Radius="33" />
+                            </Border.BackdropEffect>
+                            <Panel>
+                                <userControls:AcrylicTintControl />
+                                <ContentPresenter
+                                    Name="PART_ContentPresenter"
+                                    Content="{TemplateBinding Content}"
+                                    ContentTemplate="{TemplateBinding ContentTemplate}" />
+                            </Panel>
+                        </Border>
+                    </Panel>
+                </ControlTemplate>
+            </Setter>
         </Style>
     </Application.Styles>
     <Application.Resources>
         <ResourceDictionary>
+            <!--  Card shadow (ContentControl.Card), views can override it. Tuned to match UWP ThemeShadow: tight, slightly below the card.  -->
+            <BoxShadows x:Key="CardShadow">0 2 10 2 #33000000</BoxShadows>
             <FontFamily x:Key="CustomIconFonts">avares://Drizzle.UI.Avalonia/Assets/FontIcons/CustomIcons.ttf#CustomIcons</FontFamily>
             <!--  Fluent System Icons, MIT License. Ref: https://github.com/microsoft/fluentui-system-icons  -->
             <FontFamily x:Key="FluentSystemIcons-Regular">avares://Drizzle.UI.Avalonia/Assets/FontIcons/FluentSystemIcons-Regular.ttf#FluentSystemIcons-Regular</FontFamily>
