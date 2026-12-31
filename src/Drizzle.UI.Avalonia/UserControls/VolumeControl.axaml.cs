@@ -2,6 +2,8 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Threading;
 
 namespace Drizzle.UI.Avalonia.UserControls;
 
@@ -16,10 +18,19 @@ public partial class VolumeControl : UserControl
         set => SetValue(VolumeProperty, value);
     }
 
+    private bool? isAnimationPlaying;
+
     public VolumeControl()
     {
         InitializeComponent();
-        UpdateAnimation();
+    }
+
+    protected override void OnLoaded(RoutedEventArgs e)
+    {
+        base.OnLoaded(e);
+        // Lottie (re)loads the file and auto starts in its own OnLoaded, apply our state after that.
+        isAnimationPlaying = null;
+        Dispatcher.UIThread.Post(UpdateAnimation);
     }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -29,16 +40,29 @@ public partial class VolumeControl : UserControl
             UpdateAnimation();
     }
 
-    // Same as UWP: loop while playing, stopped on the first frame at 0.
-    // Lottie 11.1 has no public Stop/Seek (and draws nothing with RepeatCount 0), so a single frame copy is shown instead.
+    // Same as UWP: loop while playing, stopped at 0.
     private void UpdateAnimation()
     {
-        if (WaveAnimation is null || WaveStill is null)
+        if (!IsLoaded)
             return;
 
         var isPlaying = Volume > 0;
-        WaveAnimation.IsVisible = isPlaying;
-        WaveStill.IsVisible = !isPlaying;
+        // Only on change, Start() restarts from the beginning (slider drag would keep restarting it).
+        if (isAnimationPlaying == isPlaying)
+            return;
+        isAnimationPlaying = isPlaying;
+
+        if (isPlaying)
+        {
+            WaveAnimation.Start();
+        }
+        else
+        {
+            // Stopped Lottie shows the last frame, for Waves.json that is the same as the first (all bars at rest).
+            // Stop() alone does not redraw, the seek forces one.
+            WaveAnimation.Stop();
+            WaveAnimation.SeekToProgress(0);
+        }
     }
 
     private void Wave_PointerPressed(object? sender, PointerPressedEventArgs e)

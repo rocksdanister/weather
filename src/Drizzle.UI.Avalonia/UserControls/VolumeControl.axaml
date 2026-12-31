@@ -23,12 +23,6 @@
                 x:Name="WaveAnimation"
                 Path="/Assets/AnimatedIcons/Waves.json"
                 Stretch="Uniform" />
-            <!--  First frame only, shown when stopped.  -->
-            <lottie:Lottie
-                x:Name="WaveStill"
-                Path="/Assets/AnimatedIcons/WavesStill.json"
-                RepeatCount="1"
-                Stretch="Uniform" />
         </Panel>
         <Slider
             MinWidth="150"
