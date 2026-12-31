@@ -45,6 +45,11 @@ internal class DrawCompositionCustomVisualHandler : CompositionCustomVisualHandl
     // Performance
     private float resolutionScale = 1f;
     private float targetFrameRate = 60f;
+    // Dynamic resolution: resolutionScale is adjusted at runtime, starting from requestedScale.
+    private bool isDynamicResolution;
+    private float requestedScale = 1f;
+    private float maxResolutionScale = 1f;
+    private readonly DynamicResolutionController dynamicResolution = new();
     private TimeSpan? lastFrameTime;
     private TimeSpan nextFrameTime;
     private static readonly TimeSpan FrameTolerance = TimeSpan.FromMilliseconds(1.5);
@@ -69,8 +74,28 @@ internal class DrawCompositionCustomVisualHandler : CompositionCustomVisualHandl
             return;
 
         // Settings can be part of any message.
-        if (msg.ResolutionScale is { } scale)
-            resolutionScale = Math.Clamp(scale, 0.1f, 1f);
+        var isScaleChanged = false;
+        if (msg.ResolutionScale is { } scale && scale != requestedScale)
+        {
+            requestedScale = scale;
+            isScaleChanged = true;
+        }
+        if (msg.DynamicResolution is { } isDynamic && isDynamic != isDynamicResolution)
+        {
+            isDynamicResolution = isDynamic;
+            isScaleChanged = true;
+        }
+        if (msg.MaxResolutionScale is { } maxScale && maxScale != maxResolutionScale)
+        {
+            maxResolutionScale = maxScale;
+            isScaleChanged = true;
+        }
+        if (isScaleChanged)
+        {
+            resolutionScale = Math.Clamp(requestedScale, 0.1f, 1f);
+            if (isDynamicResolution)
+                dynamicResolution.Reset(resolutionScale, maxResolutionScale);
+        }
         if (msg.FrameRate is { } frameRate)
             targetFrameRate = Math.Clamp(frameRate, 1f, 240f);
         if (msg.ShowMetrics is { } metrics && metrics != showMetrics)
@@ -95,6 +120,12 @@ internal class DrawCompositionCustomVisualHandler : CompositionCustomVisualHandl
                     shaderModel = model;
                     isDisposed = false;
                     CreatePaint();
+                    // New shader, start over from the requested scale.
+                    if (isDynamicResolution)
+                    {
+                        resolutionScale = Math.Clamp(requestedScale, 0.1f, 1f);
+                        dynamicResolution.Reset(resolutionScale, maxResolutionScale);
+                    }
 
                     isRunning = true;
                     lastFrameTime = null;
@@ -112,6 +143,7 @@ internal class DrawCompositionCustomVisualHandler : CompositionCustomVisualHandl
                     // Resume, don't count the paused duration as elapsed time.
                     isRunning = true;
                     lastFrameTime = null;
+                    dynamicResolution.Interrupt();
                     RegisterForNextAnimationFrameUpdate();
                     break;
                 }
@@ -132,6 +164,9 @@ internal class DrawCompositionCustomVisualHandler : CompositionCustomVisualHandl
                 StretchDirection: { } sd
             }:
                 {
+                    // Sent on every layout pass, only a real resize disturbs frame timing.
+                    if (this.size != currentSize)
+                        dynamicResolution.Interrupt();
                     this.size = currentSize;
                     stretch = st;
                     stretchDirection = sd;
@@ -207,6 +242,8 @@ internal class DrawCompositionCustomVisualHandler : CompositionCustomVisualHandl
                     UpdatePaint((float)Math.Min(elapsed.TotalSeconds, 0.1));
                     Invalidate();
                     CountFrame(now);
+                    if (isDynamicResolution && dynamicResolution.OnFrame(now, targetFrameRate))
+                        resolutionScale = dynamicResolution.Scale;
                 }
             }
         }
@@ -477,9 +514,10 @@ internal class DrawCompositionCustomVisualHandler : CompositionCustomVisualHandl
         metricTextPaint ??= new SKPaint { Color = SKColors.White, IsAntialias = true };
         metricBackgroundPaint ??= new SKPaint { Color = new SKColor(0, 0, 0, 75) };
 
+        var mode = isDynamicResolution ? " (dynamic)" : string.Empty;
         var text = fps > 0 ?
-            $"fps: {fps:F2} ({1000f / fps:F1}ms) scale: {resolutionScale * 100:F0}%" :
-            $"fps: -- scale: {resolutionScale * 100:F0}%";
+            $"fps: {fps:F2} ({1000f / fps:F1}ms) scale: {resolutionScale * 100:F0}%{mode}" :
+            $"fps: -- scale: {resolutionScale * 100:F0}%{mode}";
         // Control has -25 margin (cropping), offset so it lines up with the UWP overlay.
         const float x = 25f + 75f, y = 25f + 57f, padding = 10f;
         var textWidth = metricFont.MeasureText(text, out var textBounds);

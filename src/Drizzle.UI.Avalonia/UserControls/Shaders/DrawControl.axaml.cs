@@ -75,6 +75,30 @@ public partial class DrawControl : UserControl
         set { SetValue(ResolutionScaleProperty, value); }
     }
 
+    public static readonly StyledProperty<bool> IsDynamicResolutionProperty =
+        AvaloniaProperty.Register<DrawControl, bool>(nameof(IsDynamicResolution), false);
+
+    /// <summary>
+    /// Adjust the resolution scale at runtime to meet <see cref="TargetFrameRate"/>, starting from <see cref="ResolutionScale"/>.
+    /// </summary>
+    public bool IsDynamicResolution
+    {
+        get { return GetValue(IsDynamicResolutionProperty); }
+        set { SetValue(IsDynamicResolutionProperty, value); }
+    }
+
+    public static readonly StyledProperty<double> MaxResolutionScaleProperty =
+        AvaloniaProperty.Register<DrawControl, double>(nameof(MaxResolutionScale), 1d);
+
+    /// <summary>
+    /// Highest resolution scale dynamic resolution may use.
+    /// </summary>
+    public double MaxResolutionScale
+    {
+        get { return GetValue(MaxResolutionScaleProperty); }
+        set { SetValue(MaxResolutionScaleProperty, value); }
+    }
+
     public static readonly StyledProperty<double> TargetFrameRateProperty =
         AvaloniaProperty.Register<DrawControl, double>(nameof(TargetFrameRate), 60d);
 
@@ -108,6 +132,8 @@ public partial class DrawControl : UserControl
         IsPausedProperty.Changed.AddClassHandler<DrawControl>((s, e) => s.OnPropertyChanged(s, e));
         OpacityProperty.Changed.AddClassHandler<DrawControl>((s, e) => s.OnPropertyChanged(s, e));
         ResolutionScaleProperty.Changed.AddClassHandler<DrawControl>((s, e) => s.OnPropertyChanged(s, e));
+        IsDynamicResolutionProperty.Changed.AddClassHandler<DrawControl>((s, e) => s.OnPropertyChanged(s, e));
+        MaxResolutionScaleProperty.Changed.AddClassHandler<DrawControl>((s, e) => s.OnPropertyChanged(s, e));
         TargetFrameRateProperty.Changed.AddClassHandler<DrawControl>((s, e) => s.OnPropertyChanged(s, e));
         IsPerformanceMetricVisibleProperty.Changed.AddClassHandler<DrawControl>((s, e) => s.OnPropertyChanged(s, e));
     }
@@ -167,6 +193,8 @@ public partial class DrawControl : UserControl
             IsVisible = Opacity != 0;
         }
         else if (e.Property == ResolutionScaleProperty
+            || e.Property == IsDynamicResolutionProperty
+            || e.Property == MaxResolutionScaleProperty
             || e.Property == TargetFrameRateProperty
             || e.Property == IsPerformanceMetricVisibleProperty)
         {
@@ -223,7 +251,9 @@ public partial class DrawControl : UserControl
                 HandlerCommand.Configure,
                 ResolutionScale: (float)ResolutionScale,
                 FrameRate: (float)TargetFrameRate,
-                ShowMetrics: IsPerformanceMetricVisible));
+                ShowMetrics: IsPerformanceMetricVisible,
+                DynamicResolution: IsDynamicResolution,
+                MaxResolutionScale: (float)MaxResolutionScale));
     }
 
     private void Stop()

@@ -277,8 +277,7 @@
                             <ComboBoxItem Content="{x:Static i18n:Resources.QualityPotato_Content}" />
                             <ComboBoxItem Content="{x:Static i18n:Resources.QualityPerformance_Content}" />
                             <ComboBoxItem Content="{x:Static i18n:Resources.QualityQuality_Content}" />
-                            <!--  Dynamic resolution is not implemented in Avalonia yet (UWP only.)  -->
-                            <ComboBoxItem Content="{x:Static i18n:Resources.QualityDynamic_Content}" IsEnabled="False" />
+                            <ComboBoxItem Content="{x:Static i18n:Resources.QualityDynamic_Content}" />
                         </ComboBox>
                     </ui:FASettingsExpander.Footer>
                 </ui:FASettingsExpander>

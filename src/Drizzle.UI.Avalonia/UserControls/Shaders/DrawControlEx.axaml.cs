@@ -132,6 +132,33 @@ public partial class DrawControlEx : UserControl
     public static readonly StyledProperty<double> ResolutionScale2Property =
         AvaloniaProperty.Register<DrawControlEx, double>(nameof(ResolutionScale2), 1d);
 
+    public double MaxResolutionScale1
+    {
+        get => GetValue(MaxResolutionScale1Property);
+        private set => SetValue(MaxResolutionScale1Property, value);
+    }
+
+    public static readonly StyledProperty<double> MaxResolutionScale1Property =
+        AvaloniaProperty.Register<DrawControlEx, double>(nameof(MaxResolutionScale1), 1d);
+
+    public double MaxResolutionScale2
+    {
+        get => GetValue(MaxResolutionScale2Property);
+        private set => SetValue(MaxResolutionScale2Property, value);
+    }
+
+    public static readonly StyledProperty<double> MaxResolutionScale2Property =
+        AvaloniaProperty.Register<DrawControlEx, double>(nameof(MaxResolutionScale2), 1d);
+
+    public bool IsDynamicResolution
+    {
+        get => GetValue(IsDynamicResolutionProperty);
+        private set => SetValue(IsDynamicResolutionProperty, value);
+    }
+
+    public static readonly StyledProperty<bool> IsDynamicResolutionProperty =
+        AvaloniaProperty.Register<DrawControlEx, bool>(nameof(IsDynamicResolution), false);
+
     public double FrameRate1
     {
         get => GetValue(FrameRate1Property);
@@ -187,19 +214,23 @@ public partial class DrawControlEx : UserControl
     /// </summary>
     private void UpdatePerformance()
     {
+        IsDynamicResolution = Quality == ShaderQuality.dynamic;
         if (Shader1 is not null)
         {
             ResolutionScale1 = GetResolutionScale(Shader1, ResolutionScale1);
+            MaxResolutionScale1 = Shader1.MaxScaleFactor;
             FrameRate1 = GetFrameRate(Shader1);
         }
         if (Shader2 is not null)
         {
             ResolutionScale2 = GetResolutionScale(Shader2, ResolutionScale2);
+            MaxResolutionScale2 = Shader2.MaxScaleFactor;
             FrameRate2 = GetFrameRate(Shader2);
         }
     }
 
-    // Same rules as UWP D2D1AnimatedPixelShaderPanelEx.
+    // Same rules as UWP D2D1AnimatedPixelShaderPanelEx. Dynamic starts at the optimized scale and is adjusted by the renderer
+    // (UWP AnimatedComputeShaderPanelEx), between half of it and MaxScaleFactor.
     private double GetResolutionScale(ShaderModel model, double current) => Quality switch
     {
         ShaderQuality.optimized or ShaderQuality.dynamic => model.ScaleFactor,
@@ -250,6 +281,7 @@ public partial class DrawControlEx : UserControl
                     if (newShader is not null)
                     {
                         ResolutionScale1 = GetResolutionScale(newShader, ResolutionScale1);
+                        MaxResolutionScale1 = newShader.MaxScaleFactor;
                         FrameRate1 = GetFrameRate(newShader);
                     }
                     Shader1 = newShader;
@@ -264,6 +296,7 @@ public partial class DrawControlEx : UserControl
                     if (newShader is not null)
                     {
                         ResolutionScale2 = GetResolutionScale(newShader, ResolutionScale2);
+                        MaxResolutionScale2 = newShader.MaxScaleFactor;
                         FrameRate2 = GetFrameRate(newShader);
                     }
                     Shader2 = newShader;
